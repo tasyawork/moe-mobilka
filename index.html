@@ -3692,6 +3692,7 @@
   }
 
   .nh-tbadge.is-green { color: #21d468; }
+  .nh-tcard > .who.is-me { position: absolute; left: 15px; top: 188px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 43px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #f30745, #a869f0); font-size: 17px; line-height: 22px; font-weight: 700; }
   .nh-tbadge img { width: 14px; height: 14px; }
 
   /* «Загрузки» внутри нового формата: шорткаты вместо шапки */
@@ -3864,6 +3865,9 @@
   .dl-post-text .dl-post-tags { flex-wrap: wrap; row-gap: 4px; padding-left: 0; }
   .t-card .dl-post-text p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
   .t-watch { display: flex; align-items: center; gap: 4px; color: #3d9bff; }
+  /* списки «Моё» (Смотрю, Буду смотреть, START, Яндекс Плюс…): от постера до текста — 16px */
+  :is(#nh-feed, #nh-lib) .sub-card-row { margin-top: 16px; }
+  :is(#nh-feed, #nh-lib) .dl-post { gap: 12px; } /* + 4px отступа текста = 16 */
   .dl-age { position: absolute; right: 8px; bottom: 8px; z-index: 2; padding: 2px 4px; border-radius: 8px; background: rgba(0, 0, 0, 0.48); color: #fff; font-size: 11px; line-height: 12px; font-weight: 700; }
 
   /* карусель промо */
@@ -7763,6 +7767,8 @@
   document.getElementById('nh-tier-list').addEventListener('click', (event) => {
     const card = event.target.closest('.nh-tcard');
     if (!card) return;
+    /* свой тирлист — с режимами «Тирлист | Статистика» */
+    if (card.dataset.mine) { tlFrame.src = 'tirlist/index.html?embed=1&mine=1'; tlFrame.hidden = false; return; }
     tlFrame.src = 'tirlist/index.html?embed=1&title=' + encodeURIComponent(card.dataset.name || 'Тирлист') +
       '&face=' + encodeURIComponent(new URL(card.querySelector('img.who').getAttribute('src'), location.href).href);
     tlFrame.hidden = false;
@@ -7771,11 +7777,18 @@
     if (event.data !== 'tl-close') return;
     tlFrame.hidden = true;
     tlFrame.removeAttribute('src');
+    paintTiers(); /* число сохранений на своей карточке могло вырасти */
   });
   function paintTiers() {
     const films = subPools.start.concat(subPools.plus).filter((item) => shot(item, 'Posters-782x1200'));
     if (films.length < 9) return;
-    document.getElementById('nh-tier-list').innerHTML = TIERS.map((tier, i) => {
+    /* первым — свой тирлист: постеры с его полок и сколько раз из него сохраняли */
+    let saves = 5;
+    try { saves = +localStorage.getItem('moe-tl-saves') || 5; } catch (e) {}
+    const mine = '<div class="nh-tcard" data-mine="1">' + ['1780', '1787', '1777'].map((ref, k) => '<img class="p p' + (k + 1) + '" src="tirlist/assets/ref/' + ref + '.png" alt="">').join('') +
+      '<span class="who is-me">М</span><p class="nh-tname">Мой тирлист</p>' +
+      '<p class="nh-tbadge"><img src="assets/nh/heart-solid-white.svg" alt="" width="14" height="14">' + saves + ' ' + plural(saves, 'сохранение', 'сохранения', 'сохранений') + '</p></div>';
+    document.getElementById('nh-tier-list').innerHTML = mine + TIERS.map((tier, i) => {
       const poster = (k) => '<img class="p p' + k + '" src="' + shot(films[(i * 3 + k - 1) % films.length], 'Posters-782x1200') + '" alt="">';
       return '<div class="nh-tcard" data-name="' + tier.name + '">' + poster(1) + poster(2) + poster(3) +
         '<img class="who" src="' + tier.face + '" alt="">' +

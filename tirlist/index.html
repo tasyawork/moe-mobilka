@@ -57,8 +57,8 @@
   .tier-scroll.is-grab { cursor: grabbing; }
   .tier-list { display: flex; gap: 6.5px; width: max-content; height: 129px; padding-top: 10px; overflow: clip; }
 
-  .poster { position: relative; flex: none; width: 98px; height: 147px; border-radius: 12px; overflow: hidden; background: #1d1d1d; }
-  .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .poster { position: relative; flex: none; width: 98px; height: 147px; border-radius: 12px; background: #1d1d1d; }
+  .poster img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px; object-fit: cover; pointer-events: none; }
   .poster::after {
     content: "";
     position: absolute;
@@ -71,12 +71,13 @@
   .poster.is-gap img, .poster.is-gap::after, .poster.is-gap .rate { opacity: 0; }
   .ghost::after { opacity: 0; transition: none; }
 
+  /* оценка наполовину выглядывает над верхним краем постера */
   .rate {
     position: absolute;
-    top: 5px;
+    top: 0;
     left: 50%;
     z-index: 1;
-    transform: translateX(-50%);
+    transform: translate(-50%, -50%);
     padding: 2px 6px;
     border-radius: 4px;
     color: #fff;
@@ -194,7 +195,7 @@
 
   /* встроенный режим: экран внутри прототипа «Моё» */
   .embed body { display: block; min-height: 0; padding: 0; background: #000; overflow: hidden; }
-  .embed .phone { width: 100vw; height: 100vh; border-radius: 0; }
+  .embed .phone { width: 392px; height: 100vh; border-radius: 0; } /* масштаб под ширину — в fitEmbed() */
   .embed .hint, .embed .navbar, .embed .count, .embed .bottom { display: none; }
   .fx { display: none; }
   .embed .fx { display: block; }
@@ -239,6 +240,10 @@
   .fx-meta { display: flex; flex-wrap: wrap; gap: 6px 8px; padding-right: 4px; font-size: 13px; line-height: 16px; font-weight: 500; }
   .fx-meta .is-blue { display: flex; align-items: center; gap: 4px; color: #00a5ff; }
   .fx-meta .is-blue img { width: 12px; height: 12px; }
+  /* «Оценил на N» — цветом полки (легендарный / очень годно / пойдёт / ужасно) */
+  .fx-rated { display: flex; align-items: center; gap: 4px; color: #fff; }
+  .fx-rated img { width: 14px; height: 14px; }
+  .fx-rated.is-legend { background: linear-gradient(157deg, #fff 0%, rgba(255, 255, 255, 0.4) 55%, #fff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
   .fx-tabs { position: absolute; left: 0; bottom: 0; z-index: 6; width: 392px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 48px 0 34px; pointer-events: none; }
   .fx-tabs > * { pointer-events: auto; }
@@ -246,6 +251,30 @@
   .fx-tab { height: 48px; padding: 0 16px; border: 0; border-radius: 16px; background: none; color: rgba(255, 255, 255, 0.56); font-family: inherit; font-size: 15px; line-height: 20px; font-weight: 500; cursor: pointer; transition: background 0.2s, color 0.2s; }
   .fx-tab.is-on { background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(6px); color: #fff; }
   .fx-tabs .home { z-index: 1; }
+
+  /* свой тирлист внутри «Моё»: шапка «Оценили», полки можно двигать, внизу «Тирлист | Статистика» */
+  .is-mine .fx { display: none; }
+  .is-mine .navbar { display: block; background: none; box-shadow: none; backdrop-filter: none; }
+  .is-mine .count { display: flex; }
+  .is-mine .tiers { top: 178px; }
+  .is-mine .poster { cursor: grab; }
+  .mt-tabs { display: none; position: absolute; left: 0; bottom: 0; z-index: 6; width: 392px; justify-content: center; padding: 28px 0 42px; background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 45%, rgba(0, 0, 0, 0)); }
+  .is-mine .mt-tabs { display: flex; }
+  .is-stats .mt-tabs { background: none; }
+  .mt-seg { display: flex; width: 328px; padding: 4px; border-radius: 20px; background: linear-gradient(90deg, #111, #1f1f1f); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04); }
+  .mt-tab { flex: 1; height: 44px; border: 0; border-radius: 16px; background: none; color: rgba(255, 255, 255, 0.56); font-family: inherit; font-size: 15px; line-height: 20px; font-weight: 500; cursor: pointer; transition: background 0.25s, color 0.25s; }
+  .mt-tab.is-on { background: linear-gradient(90deg, #5c5c5c, #2b2b2b); color: #fff; }
+  .mt-tabs .home { z-index: 1; }
+
+  /* «Статистика»: сколько раз сохранили тайтлы из твоего тирлиста; каждый сохранивший — «капля», падающая на остальные */
+  .stats { display: none; position: absolute; inset: 0; z-index: 2; overflow: hidden; }
+  .is-stats .stats { display: block; }
+  .is-stats .tiers, .is-stats .count { display: none; }
+  .st-glow { position: absolute; left: -10%; right: -10%; top: -120px; height: 520px; background: radial-gradient(closest-side, rgba(110, 86, 70, 0.5), rgba(0, 0, 0, 0)); pointer-events: none; }
+  .st-num { position: absolute; left: 0; right: 0; top: 214px; text-align: center; font-size: 128px; line-height: 128px; font-weight: 700; letter-spacing: -2px; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .st-stage { position: absolute; inset: 0; touch-action: none; }
+  .st-block { position: absolute; left: 0; top: 0; background: #2c2c2c; -webkit-mask: url(../assets/nh/blob-tri.svg) center / 100% 100% no-repeat; mask: url(../assets/nh/blob-tri.svg) center / 100% 100% no-repeat; cursor: grab; will-change: transform; }
+  .st-block.is-grab { cursor: grabbing; background: #353535; }
 
   .hint { max-width: 180px; color: #8f8f8f; font-size: 13px; line-height: 18px; }
 </style>
@@ -304,6 +333,19 @@
       </div>
     </div>
 
+    <section class="stats" id="stats" aria-label="Статистика">
+      <div class="st-glow"></div>
+      <p class="st-num" id="st-num">0</p>
+      <div class="st-stage" id="st-stage"></div>
+    </section>
+    <div class="mt-tabs">
+      <div class="mt-seg">
+        <button class="mt-tab is-on" data-mode="list" type="button">Тирлист</button>
+        <button class="mt-tab" data-mode="stats" type="button">Статистика</button>
+      </div>
+      <div class="home"></div>
+    </div>
+
     <div class="card" id="card">
       <div class="card-scroll" id="card-scroll">
         <div class="cd-status"><p class="status-time">9:41</p><img src="assets/card/levels.svg" alt=""></div>
@@ -338,6 +380,7 @@
   </div>
   <p class="hint">Полки листаются вправо-влево. Зажмите постер на полсекунды и перетащите его на другую полку: оценка сменится на оценку этой полки.</p>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
 <script>
   const params = new URLSearchParams(location.search);
   if (params.has('embed')) {
@@ -348,8 +391,22 @@
     }
     document.getElementById('fx-back').addEventListener('click', () => parent.postMessage('tl-close', '*'));
     if (params.get('face')) document.getElementById('fx-ava').src = params.get('face');
+    if (params.has('mine')) {
+      document.documentElement.classList.add('is-mine');
+      document.querySelector('.nav-back').addEventListener('click', () => parent.postMessage('tl-close', '*'));
+    }
+    /* экран свёрстан на 392 px — во встроенном режиме масштабируем его под ширину окна */
+    const fitEmbed = () => {
+      const k = innerWidth / 392;
+      document.body.style.zoom = k;
+      document.querySelector('.phone').style.height = innerHeight / k + 'px';
+    };
+    fitEmbed();
+    addEventListener('resize', fitEmbed);
   }
   const EMBED = params.has('embed');
+  const MINE = params.has('mine');
+  const K = () => parseFloat(document.body.style.zoom) || 1;
   const API = 'https://api.ivi.ru/mobileapi/';
   const Q = 'app_version=870&country_place_id=41207';
 
@@ -492,7 +549,7 @@
   function move(x, y) {
     drag.x = x;
     drag.y = y;
-    drag.ghost.style.transform = 'translate(' + (x - drag.dx) + 'px,' + (y - drag.dy) + 'px) scale(1.06)';
+    drag.ghost.style.transform = 'translate(' + (x - drag.dx) / K() + 'px,' + (y - drag.dy) / K() + 'px) scale(1.06)';
     const row = rowAt(y);
     rows.forEach((r) => r.classList.toggle('is-over', r === row));
     drag.row = row;
@@ -509,7 +566,7 @@
     if (n < tier.range[0] || n > tier.range[1]) paintRate(d.gap, tier.drop);
     const r = d.gap.getBoundingClientRect();
     d.ghost.style.transition = 'transform 0.16s ease-out';
-    d.ghost.style.transform = 'translate(' + r.left + 'px,' + r.top + 'px)';
+    d.ghost.style.transform = 'translate(' + r.left / K() + 'px,' + r.top / K() + 'px)';
     setTimeout(() => { d.gap.classList.remove('is-gap'); d.ghost.remove(); }, 160);
     rows.forEach((row) => { row.querySelector('.tier-scroll').scrollTop = 0; });
   }
@@ -521,7 +578,7 @@
     const card = e.target.closest('.poster');
     scroll.setPointerCapture(e.pointerId);
     press = { id: e.pointerId, x: e.clientX, y: e.clientY, from: scroll.scrollLeft, card, scroll, row: scroll.parentNode, panning: false };
-    if (card && !EMBED) press.timer = setTimeout(lift, HOLD);
+    if (card && (!EMBED || MINE)) press.timer = setTimeout(lift, HOLD);
   });
 
   root.addEventListener('pointermove', (e) => {
@@ -532,7 +589,7 @@
     if (Math.abs(dx) > 6 || press.panning) {
       press.panning = true;
       press.scroll.classList.add('is-grab');
-      press.scroll.scrollLeft = press.from - dx;
+      press.scroll.scrollLeft = press.from - dx / K();
     }
   });
 
@@ -563,12 +620,13 @@
         const len = t.k === 'c'
           ? (seasons ? seasons + ' ' + plural(seasons, 'сезон', 'сезона', 'сезонов') : '')
           : (sec ? Math.floor(sec / 3600) + ' ч ' + Math.round((sec % 3600) / 60) + ' мин' : '');
-        const lead = i % 3 === 1 ? ['12К сейчас смотрят', 'eyes-blue'] : ['Оценил на ' + best[key], 'eyes-blue'];
+        const tier = TIERS.find((x) => best[key] >= x.range[0] && best[key] <= x.range[1]) || TIERS[0];
         return '<article class="fx-post" data-key="' + key + '">' +
           '<div class="fx-img"><img alt="" src="' + esc(t.wide) + '">' + (r.restrict != null ? '<span class="fx-age">' + r.restrict + '+</span>' : '') + '</div>' +
           '<div class="fx-body"><div class="fx-top"><p class="fx-desc">' + esc(r.short_description || r.title || '') + '</p>' +
           '<button class="fx-fav" type="button" aria-label="В избранное"><img src="assets/fx/favorite.svg" alt=""></button></div>' +
-          '<div class="fx-meta"><span class="is-blue"><img src="assets/fx/' + lead[1] + '.svg" alt="">' + lead[0] + '</span>' +
+          '<div class="fx-meta"><span class="fx-rated' + (tier.legend ? ' is-legend' : '') + '"' + (tier.color ? ' style="color:' + tier.color + '"' : '') + '>' +
+          '<img src="assets/' + tier.icon + '.svg" alt="">Оценил на ' + best[key] + '</span>' +
           (genre ? '<span>' + esc(genre) + '</span>' : '') + (len ? '<span>' + esc(len) + '</span>' : '') + '</div></div></article>';
       }).join('');
     });
@@ -584,6 +642,162 @@
     const post = e.target.closest('.fx-post');
     if (post) openCard(post.dataset.key);
   });
+
+  const byId = (id) => document.getElementById(id);
+  /* ---------- свой тирлист: «Тирлист | Статистика» ---------- */
+  document.querySelectorAll('.mt-tab').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.mt-tab').forEach((x) => x.classList.toggle('is-on', x === b));
+    const stats = b.dataset.mode === 'stats';
+    document.documentElement.classList.toggle('is-stats', stats);
+    if (stats) openStats(); else closeStats();
+  }));
+
+  /* «Статистика»: число — сколько раз сохранили тайтлы из твоего тирлиста; каждый сохранивший — «капля».
+     Старые лежат кучей, новые (появились, пока тебя не было) аккуратно падают сверху; их можно хватать и раскидывать. */
+  const SAVES_KEY = 'moe-tl-saves';
+  const readSaves = () => { try { return +localStorage.getItem(SAVES_KEY) || 0; } catch (e) { return 0; } };
+  const writeSaves = (n) => { try { localStorage.setItem(SAVES_KEY, String(n)); } catch (e) {} };
+  let phys = null;
+  let loop = 0;
+
+  function sizeFor(total, W, H) {
+    /* ponytail: размер «капли» от количества — куча занимает примерно половину экрана; до 40 штук */
+    return Math.max(52, Math.min(118, Math.sqrt(W * (H - 320) * 0.5 / Math.max(1, total))));
+  }
+
+  function makeWorld() {
+    const M = Matter;
+    const stage = byId('st-stage');
+    const W = stage.offsetWidth;
+    const H = stage.offsetHeight;
+    const engine = M.Engine.create({ gravity: { x: 0, y: 1, scale: 0.002 }, positionIterations: 10, velocityIterations: 8 });
+    const T = 200;
+    const floorY = H - 30;
+    const wall = (x, y, w, h, cat) => M.Bodies.rectangle(x, y, w, h, { isStatic: true, collisionFilter: { category: cat || 1 } });
+    M.Composite.add(engine.world, [
+      wall(W / 2, floorY + T / 2, W * 3, T), wall(-T / 2, H / 2, T, H * 3), wall(W + T / 2, H / 2, T, H * 3),
+      wall(W / 2, -T / 2, W * 3, T, 2) /* потолок: новые «капли» проходят сквозь него, пока не окажутся на экране */
+    ]);
+    return { M, engine, stage, W, H, floorY, blocks: [], size: 0, grab: null };
+  }
+
+  function addBlock(x, y, falling) {
+    const { M, engine, stage, size } = phys;
+    const body = M.Bodies.rectangle(x, y, size, size, {
+      chamfer: { radius: size * 0.3 }, angle: (Math.random() - 0.5) * 0.9,
+      restitution: 0.14, friction: 0.45, frictionAir: falling ? 0.012 : 0.006, density: 0.002,
+      collisionFilter: { category: 1, mask: falling ? 1 : 0xffff }
+    });
+    const el = document.createElement('div');
+    el.className = 'st-block';
+    el.style.width = el.style.height = size + 'px';
+    stage.append(el);
+    M.Composite.add(engine.world, body);
+    phys.blocks.push({ body, el, falling });
+  }
+
+  function resize(total) {
+    const s = sizeFor(total, phys.W, phys.H);
+    if (phys.size && Math.abs(s - phys.size) > 0.5) {
+      const k = s / phys.size;
+      phys.blocks.forEach(({ body, el }) => { phys.M.Body.scale(body, k, k); el.style.width = el.style.height = s + 'px'; });
+    }
+    phys.size = s;
+  }
+
+  function paint() {
+    const { blocks, W, floorY } = phys;
+    blocks.forEach((b) => {
+      const { body } = b;
+      const half = phys.size / 2;
+      /* страховка: что бы ни случилось, «капля» остаётся внутри экрана */
+      const x = Math.min(W - half, Math.max(half, body.position.x));
+      const y = Math.min(floorY - half, b.falling ? body.position.y : Math.max(half, body.position.y));
+      if (x !== body.position.x || y !== body.position.y) { phys.M.Body.setPosition(body, { x, y }); phys.M.Body.setVelocity(body, { x: 0, y: 0 }); }
+      if (b.falling && body.position.y > half + 4) { b.falling = false; body.collisionFilter.mask = 0xffff; body.frictionAir = 0.006; }
+      b.el.style.transform = 'translate(' + (body.position.x - half).toFixed(1) + 'px,' + (body.position.y - half).toFixed(1) + 'px) rotate(' + body.angle.toFixed(3) + 'rad)';
+    });
+  }
+
+  /* шаг симуляции по реальному времени (а не «один шаг на кадр»): скорость не зависит от 60/120 Гц экрана */
+  let last = 0;
+  let acc = 0;
+  function frame(now) {
+    const STEP = 1000 / 60;
+    acc = Math.min(acc + (last ? now - last : STEP), STEP * 30); /* догоняем до 0,5 с, если кадры редкие */
+    last = now;
+    while (acc >= STEP) { phys.M.Engine.update(phys.engine, STEP); acc -= STEP; }
+    paint();
+    loop = requestAnimationFrame(frame);
+  }
+
+  function openStats() {
+    if (!window.Matter) return;
+    let total = readSaves();
+    const fresh = total ? 1 + Math.floor(Math.random() * 2) : 5; /* первый заход — все 5 новые */
+    if (!phys) {
+      phys = makeWorld();
+      resize(Math.min(40, total + fresh));
+      /* те, что уже были: раскладываем и «досимулируем» кучу до покоя, пока экран не показан */
+      for (let i = 0; i < Math.min(total, 40); i++) addBlock(phys.size / 2 + Math.random() * (phys.W - phys.size), phys.floorY - phys.size * (1 + i * 0.6), false);
+      for (let i = 0; i < 420; i++) phys.M.Engine.update(phys.engine, 1000 / 60);
+    } else resize(Math.min(40, phys.blocks.length + fresh));
+    byId('st-num').textContent = String(total);
+    paint();
+    cancelAnimationFrame(loop);
+    last = 0;
+    acc = 0;
+    loop = requestAnimationFrame(frame);
+    /* новые падают по одной, число растёт вместе с ними */
+    const add = Math.max(0, Math.min(fresh, 40 - phys.blocks.length));
+    for (let i = 0; i < add; i++) {
+      setTimeout(() => {
+        if (!document.documentElement.classList.contains('is-stats')) return;
+        addBlock(phys.W * (0.25 + Math.random() * 0.5), -phys.size, true);
+        total += 1;
+        writeSaves(total);
+        byId('st-num').textContent = String(total);
+      }, 200 + i * 300);
+    }
+    if (fresh > add) writeSaves(total + fresh);
+  }
+
+  function closeStats() { cancelAnimationFrame(loop); }
+
+  /* хватаем и раскидываем «капли» */
+  (function grabbing() {
+    const stage = byId('st-stage');
+    const at = (e) => {
+      const r = stage.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (phys.W / r.width), y: (e.clientY - r.top) * (phys.H / r.height) };
+    };
+    stage.addEventListener('pointerdown', (e) => {
+      if (!phys || e.button) return;
+      const p = at(e);
+      const hit = phys.blocks.find((b) => phys.M.Bounds.contains(b.body.bounds, p) && phys.M.Vertices.contains(b.body.vertices, p));
+      if (!hit) return;
+      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      const c = phys.M.Constraint.create({ pointA: p, bodyB: hit.body, pointB: { x: p.x - hit.body.position.x, y: p.y - hit.body.position.y }, angleB: hit.body.angle, stiffness: 0.3, damping: 0.06, length: 0 });
+      phys.M.Composite.add(phys.engine.world, c);
+      hit.el.classList.add('is-grab');
+      phys.grab = { c, hit, id: e.pointerId };
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (phys && phys.grab && e.pointerId === phys.grab.id) phys.grab.c.pointA = at(e);
+    });
+    const drop = (e) => {
+      if (!phys || !phys.grab || e.pointerId !== phys.grab.id) return;
+      const { c, hit } = phys.grab;
+      phys.M.Composite.remove(phys.engine.world, c);
+      hit.el.classList.remove('is-grab');
+      const v = hit.body.velocity;
+      const cap = (n) => Math.max(-30, Math.min(30, n));
+      phys.M.Body.setVelocity(hit.body, { x: cap(v.x), y: cap(v.y) });
+      phys.grab = null;
+    };
+    stage.addEventListener('pointerup', drop);
+    stage.addEventListener('pointercancel', drop);
+  })();
 
   /* ---------- карточка контента ---------- */
   const $ = (id) => document.getElementById(id);
