@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оценили</title>
+<style>
+  @font-face { font-family: "iviSansBase"; src: url(assets/fonts/ivi-sans-base-regular.otf) format("opentype"); font-weight: 400; }
+  @font-face { font-family: "iviSansBase"; src: url(assets/fonts/ivi-sans-base-medium.otf) format("opentype"); font-weight: 500; }
+  @font-face { font-family: "iviSansBase"; src: url(assets/fonts/ivi-sans-base-bold.otf) format("opentype"); font-weight: 700; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    padding: 24px;
+    background: #1b1b1b;
+    color: #fff;
+    font-family: "iviSansBase", system-ui, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* экран 392 × 865, как в макете */
+  .phone { position: relative; flex: none; width: 392px; height: 865px; overflow: hidden; border-radius: 44px; background: #000; }
+
+  /* статус-бар */
+  .status { position: absolute; left: 0; top: 0; width: 392px; height: 54px; }
+  .status-time { position: absolute; left: 0; top: 18.34px; width: 140.14px; font: 590 17px/22px -apple-system, "SF Pro", system-ui, sans-serif; text-align: center; }
+  .status-levels { position: absolute; right: 0; top: 0; width: 140.14px; height: 54px; }
+  .status-levels > * { position: absolute; }
+  .bat-border { left: 81px; top: 23px; width: 25px; height: 13px; border: 1px solid #fff; border-radius: 4.3px; opacity: 0.35; }
+  .bat-fill { left: 83px; top: 25px; width: 21px; height: 9px; border-radius: 2.5px; background: #fff; }
+  .bat-cap { left: 107px; top: 27.8px; width: 1.33px; height: 4.07px; }
+  .status-wifi { left: 56.7px; top: 23.64px; width: 17.14px; height: 12.3px; }
+  .status-cell { left: 30px; top: 23.54px; width: 19.2px; height: 12px; }
+
+  /* навбар */
+  .navbar { position: absolute; left: 0; top: 70px; z-index: 3; width: 392px; background: #000; backdrop-filter: blur(4px); box-shadow: 0 20px 20px rgba(7, 5, 14, 0.24); }
+  .nav-back { display: block; width: 40px; height: 52px; padding: 16px; border: 0; background: none; cursor: pointer; }
+  .nav-back img { display: block; width: 8px; height: 20px; }
+  .nav-title { padding: 0 24px 16px 16px; font-size: 28px; line-height: 32px; font-weight: 700; white-space: nowrap; }
+
+  .count { position: absolute; left: 277px; top: 130px; z-index: 4; display: flex; align-items: center; gap: 4px; color: #8f8f8f; font-size: 13px; line-height: 16px; font-weight: 500; white-space: nowrap; }
+  .count img { width: 14px; height: 14px; }
+
+  /* полки */
+  .tiers { position: absolute; left: 0; top: 178px; width: 392px; display: flex; flex-direction: column; gap: 16px; touch-action: none; }
+  .tier { position: relative; height: 129px; overflow: hidden; transition: background 0.15s; }
+  .tier.is-over { background: rgba(255, 255, 255, 0.07); }
+  .tier-scroll { height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab; }
+  .tier-scroll::-webkit-scrollbar { display: none; }
+  .tier-scroll.is-grab { cursor: grabbing; }
+  .tier-list { display: flex; gap: 6.5px; width: max-content; height: 129px; padding-top: 10px; overflow: clip; }
+
+  .poster { position: relative; flex: none; width: 98px; height: 147px; border-radius: 12px; overflow: hidden; background: #1d1d1d; }
+  .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .poster::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 11.071%, rgba(0, 0, 0, 0.29) 62.331%, rgba(0, 0, 0, 0.88) 78.492%, #000 100%);
+    transition: opacity 0.2s;
+  }
+  .poster.is-gap { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+  .poster.is-gap img, .poster.is-gap::after, .poster.is-gap .rate { opacity: 0; }
+  .ghost::after { opacity: 0; transition: none; }
+
+  .rate {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    z-index: 1;
+    transform: translateX(-50%);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 10px;
+    line-height: 12px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .rate.is-10 { background: #fff; color: #1f1f1f; }
+  .rate.is-good { background: #00bf4c; }
+  .rate.is-ok { background: #ff822e; }
+  .rate.is-bad { background: #ff3f2e; }
+
+  .tier-tag {
+    position: absolute;
+    right: -7px;
+    bottom: -1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 142px;
+    height: 41px;
+    border-top-left-radius: 15px;
+    backdrop-filter: blur(2px);
+    background-image:
+      linear-gradient(90deg, rgba(16, 16, 16, 0.68), rgba(16, 16, 16, 0.68)),
+      linear-gradient(147deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.2) 32%, rgba(255, 255, 255, 0.2) 68%, rgba(255, 255, 255, 0.4) 100%);
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .tier-tag img { width: 18px; height: 18px; }
+  .tier-tag.is-legend span { background: linear-gradient(157deg, #fff 0%, rgba(255, 255, 255, 0.4) 55%, #fff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  .ghost { position: fixed; left: 0; top: 0; z-index: 20; width: 98px; height: 147px; pointer-events: none; box-shadow: 0 18px 32px rgba(0, 0, 0, 0.7); border-radius: 12px; }
+
+  /* низ экрана */
+  .bottom { position: absolute; left: 0; bottom: 0; z-index: 3; width: 392px; height: 34px; }
+  .bottom-fade { position: absolute; left: 0; bottom: -1px; width: 393px; height: 103px; background: linear-gradient(180deg, rgba(0, 0, 0, 0), #000); backdrop-filter: blur(8px); -webkit-mask-image: linear-gradient(180deg, transparent, #000); mask-image: linear-gradient(180deg, transparent, #000); }
+  .home { position: absolute; left: 50%; bottom: 8px; width: 144px; height: 5px; margin-left: -71.5px; border-radius: 100px; background: #fff; }
+  .plank { position: absolute; left: 17.27px; top: -72px; display: flex; align-items: center; gap: 16px; width: 360px; height: 56px; padding: 8px 16px; border: 0; border-radius: 16px; background: #151515; color: #fff; text-align: left; cursor: pointer; font-family: inherit; }
+  .plank-text { flex: 1; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .switch { position: relative; flex: none; width: 32px; height: 20px; border-radius: 10px; background: #f30745; transition: background 0.2s; }
+  .switch::after { content: ""; position: absolute; left: 14px; top: 2px; width: 16px; height: 16px; border-radius: 10px; background: #fff; transition: left 0.2s; }
+  .plank[aria-checked="false"] .switch { background: rgba(255, 255, 255, 0.2); }
+  .plank[aria-checked="false"] .switch::after { left: 2px; }
+
+  /* карточка контента (макет 488:135932) */
+  .card { position: absolute; inset: 0; z-index: 10; display: none; background: #000; }
+  .card.is-open { display: block; }
+  .card-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+  .card-scroll::-webkit-scrollbar { display: none; }
+  .cd-status { position: absolute; left: 0; top: 0; z-index: 3; width: 392px; height: 54px; }
+  .cd-status .status-time { left: 0; }
+  .cd-status img { position: absolute; right: 0; top: 0; width: 140.5px; height: 54px; }
+  .cd-top { position: relative; padding-bottom: 16px; }
+  .cd-back { position: relative; height: 332px; margin-bottom: -48px; overflow: hidden; background: #111; }
+  .cd-back img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+  .cd-back::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: linear-gradient(180deg, rgba(0, 0, 0, 0), #000); }
+  .cd-tint { position: absolute; left: 0; right: 0; top: 0; height: 102px; background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 24%, rgba(0, 0, 0, 0)); }
+  .cd-meta { position: relative; display: flex; flex-direction: column; gap: 24px; padding: 0 12px; }
+  .cd-logo { height: 92px; }
+  .cd-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .cd-logo p { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 32px; line-height: 36px; font-weight: 700; text-align: center; }
+  .cd-text { display: flex; flex-direction: column; gap: 12px; }
+  .cd-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; font-size: 13px; line-height: 16px; color: rgba(255, 255, 255, 0.56); }
+  .cd-badge { display: flex; align-items: center; gap: 4px; color: #21d468; font-weight: 500; }
+  .cd-badge img { width: 12px; height: 12px; }
+  .cd-descr { font-size: 15px; line-height: 20px; text-align: center; }
+  .cd-actions { display: flex; gap: 4px; }
+  .cd-btn { display: flex; align-items: center; justify-content: center; flex: none; width: 48px; height: 48px; border: 0; border-radius: 16px; background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(6px); cursor: pointer; }
+  .cd-btn img { width: 16px; height: 16px; }
+  .cd-btn.is-on { background: rgba(255, 255, 255, 0.32); }
+  .cd-watch { flex: 1; width: auto; flex-direction: column; padding: 6px 24px; background: #f30745; color: #fff; font-family: inherit; font-size: 15px; line-height: 20px; font-weight: 500; }
+  .cd-watch small { color: rgba(255, 255, 255, 0.72); font-size: 13px; line-height: 16px; }
+  .cd-nav { position: absolute; left: 0; right: 0; top: 54px; z-index: 2; display: flex; align-items: center; justify-content: space-between; }
+  .cd-close { display: block; padding: 10px; border: 0; background: none; cursor: pointer; }
+  .cd-close img { display: block; width: 28px; height: 28px; }
+  .cd-more { width: 52px; height: 52px; padding: 16px; }
+  .cd-more img { display: block; width: 20px; height: 20px; }
+
+  .cd-seasons { display: flex; flex-direction: column; gap: 16px; padding: 24px 0; }
+  .cd-seasons-row { display: flex; align-items: center; gap: 12px; padding: 0 12px; }
+  .cd-h { font-size: 20px; line-height: 24px; font-weight: 500; white-space: nowrap; }
+  .cd-segs { display: flex; gap: 4px; }
+  .cd-seg { min-width: 40px; padding: 10px 16px; border: 0; border-radius: 12px; background: none; color: #fff; font-family: inherit; font-size: 15px; line-height: 20px; font-weight: 500; text-align: center; cursor: pointer; }
+  .cd-seg.is-on { background: rgba(255, 255, 255, 0.16); }
+  .cd-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .cd-row::-webkit-scrollbar { display: none; }
+  .cd-ep { flex: none; display: flex; flex-direction: column; gap: 12px; width: 259px; }
+  .cd-ep-img { width: 259px; height: 145px; border-radius: 16px; overflow: hidden; background: #1d1d1d; }
+  .cd-ep-img img { width: 100%; height: 100%; object-fit: cover; }
+  .cd-ep-text { padding: 0 8px; }
+  .cd-ep-text p:first-child { font-size: 15px; line-height: 20px; font-weight: 500; }
+  .cd-ep-text p:last-child { margin-top: 4px; color: rgba(255, 255, 255, 0.56); font-size: 13px; line-height: 16px; }
+
+  .cd-tabs { display: flex; justify-content: center; gap: 4px; padding: 16px 0 24px; }
+  .cd-tab { padding: 10px 16px; border: 0; border-radius: 12px; background: none; color: rgba(255, 255, 255, 0.72); font-family: inherit; font-size: 15px; line-height: 20px; font-weight: 500; cursor: pointer; }
+  .cd-tab[data-tab="about"] { pointer-events: none; cursor: default; }
+  .cd-tab.is-on { background: rgba(255, 255, 255, 0.2); color: #fff; }
+  .cd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-bottom: 20px; }
+  .cd-grid div { aspect-ratio: 194.5 / 296; border-radius: 16px; overflow: hidden; background: #1d1d1d; }
+  .cd-grid img { width: 100%; height: 100%; object-fit: cover; }
+  .cd-about { padding: 0 12px 20px; color: rgba(255, 255, 255, 0.72); font-size: 15px; line-height: 20px; }
+  .cd-gallery { display: flex; flex-direction: column; gap: 16px; padding: 20px 0 54px; }
+  .cd-gallery .cd-h { padding: 0 12px; }
+  .cd-coll { position: relative; flex: none; display: flex; align-items: flex-end; justify-content: center; width: 259px; height: 332px; padding: 16px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 24px; overflow: hidden; background: #1d1d1d; font-size: 17px; line-height: 22px; font-weight: 700; text-align: center; }
+  .cd-coll img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cd-coll::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.8)); }
+  .cd-coll span { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; height: 68px; width: 100%; }
+  .cd-home { position: absolute; left: 0; bottom: 0; z-index: 3; width: 392px; height: 34px; pointer-events: none; }
+
+  /* встроенный режим: экран внутри прототипа «Моё» */
+  .embed body { display: block; min-height: 0; padding: 0; background: #000; overflow: hidden; }
+  .embed .phone { width: 100vw; height: 100vh; border-radius: 0; }
+  .embed .hint, .embed .navbar, .embed .count, .embed .bottom { display: none; }
+  .fx { display: none; }
+  .embed .fx { display: block; }
+  .embed .tiers { top: 196px; }
+  .embed .tier-tag, .embed .poster { cursor: default; }
+  .embed.is-list .tiers { display: none; }
+
+  /* страница чужого тирлиста (макеты 538:84801 и 538:84921) */
+  .fx-nav { position: absolute; left: 0; top: 70px; z-index: 5; width: 392px; display: flex; align-items: center; justify-content: space-between; }
+  .fx-back { display: block; width: 40px; height: 52px; padding: 16px; border: 0; background: none; cursor: pointer; }
+  .fx-back img { display: block; width: 8px; height: 20px; }
+  .fx-share { display: flex; align-items: center; gap: 8px; padding: 16px; border: 0; background: none; color: #fff; font-family: inherit; font-size: 17px; line-height: 22px; font-weight: 500; cursor: pointer; }
+  .fx-share img { width: 16px; height: 16px; }
+
+  .fx-author { position: absolute; left: 0; top: 117px; z-index: 4; width: 392px; height: 56px; background: #000; }
+  .fx-person { position: absolute; left: 0; top: 8px; width: 392px; height: 47px; transition: top 0.2s; }
+  .is-list .fx-person { top: 0; }
+  .fx-ava { position: absolute; left: 12px; top: 0; width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+  .fx-info { position: absolute; left: 63px; top: 0; width: 220px; display: flex; flex-direction: column; gap: 3px; }
+  .fx-name { font-size: 20px; line-height: 28px; font-weight: 700; white-space: nowrap; }
+  .fx-badges { display: flex; gap: 8px; font-size: 13px; line-height: 16px; font-weight: 500; white-space: nowrap; }
+  .fx-badge { display: flex; align-items: center; gap: 4px; }
+  .fx-badge img { width: 14px; height: 14px; }
+  .fx-badge.is-green { color: #00bf4c; }
+  .fx-follow { position: absolute; right: 0; top: 0; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: 16px; background: none; pointer-events: none; }
+  .fx-follow img { width: 20px; height: 20px; }
+
+  .fx-list { position: absolute; left: 0; right: 0; top: 189px; bottom: 0; z-index: 2; display: none; flex-direction: column; gap: 24px; padding: 0 0 150px; overflow-y: auto; scrollbar-width: none; }
+  .fx-list::-webkit-scrollbar { display: none; }
+  .is-list .fx-list { display: flex; }
+  .fx-post { flex: none; display: flex; flex-direction: column; gap: 8px; }
+  .fx-img { position: relative; aspect-ratio: 392 / 220; overflow: hidden; border-radius: 16px; background: #161616; }
+  .fx-img img { width: 100%; height: 100%; object-fit: cover; }
+  .fx-img::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 16px 8px rgba(255, 255, 255, 0.04); }
+  .fx-age { position: absolute; right: 8px; bottom: 8px; z-index: 1; padding: 2px 4px; border-radius: 8px; background: rgba(0, 0, 0, 0.48); font-size: 11px; line-height: 12px; font-weight: 700; }
+  .fx-body { display: flex; flex-direction: column; gap: 8px; padding-left: 12px; }
+  .fx-top { display: flex; align-items: flex-start; gap: 12px; }
+  .fx-desc { flex: 1; min-width: 0; padding-top: 4px; color: rgba(255, 255, 255, 0.56); font-size: 15px; line-height: 20px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .fx-fav { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; background: none; cursor: pointer; opacity: 0.9; }
+  .fx-fav img { width: 20px; height: 20px; }
+  .fx-fav.is-on { opacity: 1; filter: drop-shadow(0 0 0 #fff) brightness(1.6); }
+  .fx-meta { display: flex; flex-wrap: wrap; gap: 6px 8px; padding-right: 4px; font-size: 13px; line-height: 16px; font-weight: 500; }
+  .fx-meta .is-blue { display: flex; align-items: center; gap: 4px; color: #00a5ff; }
+  .fx-meta .is-blue img { width: 12px; height: 12px; }
+
+  .fx-tabs { position: absolute; left: 0; bottom: 0; z-index: 6; width: 392px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 48px 0 34px; pointer-events: none; }
+  .fx-tabs > * { pointer-events: auto; }
+  .is-list .fx-tabs { background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 40%, rgba(0, 0, 0, 0)); backdrop-filter: blur(6px); }
+  .fx-tab { height: 48px; padding: 0 16px; border: 0; border-radius: 16px; background: none; color: rgba(255, 255, 255, 0.56); font-family: inherit; font-size: 15px; line-height: 20px; font-weight: 500; cursor: pointer; transition: background 0.2s, color 0.2s; }
+  .fx-tab.is-on { background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(6px); color: #fff; }
+  .fx-tabs .home { z-index: 1; }
+
+  .hint { max-width: 180px; color: #8f8f8f; font-size: 13px; line-height: 18px; }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status">
+      <p class="status-time">9:41</p>
+      <div class="status-levels">
+        <img class="status-cell" src="assets/sb-cell.svg" alt="">
+        <img class="status-wifi" src="assets/sb-wifi.svg" alt="">
+        <span class="bat-border"></span><span class="bat-fill"></span>
+        <img class="bat-cap" src="assets/sb-cap.svg" alt="">
+      </div>
+    </div>
+
+    <div class="navbar">
+      <button class="nav-back" type="button" aria-label="Назад"><img src="assets/arrow-left.svg" alt=""></button>
+      <h1 class="nav-title">Оценили</h1>
+    </div>
+    <p class="count"><img src="assets/heart.svg" alt="">170 • оценок</p>
+
+    <div class="tiers" id="tiers"></div>
+
+    <div class="bottom">
+      <div class="bottom-fade"></div>
+      <button class="plank" id="plank" type="button" role="switch" aria-checked="true">
+        <span class="plank-text">Сделать публичным</span><span class="switch"></span>
+      </button>
+      <div class="home"></div>
+    </div>
+
+    <div class="fx">
+      <div class="fx-author">
+        <div class="fx-person">
+          <img class="fx-ava" id="fx-ava" src="assets/fx/avatar.png" alt="">
+          <div class="fx-info">
+            <p class="fx-name" id="fx-name">Сергей Минаев</p>
+            <div class="fx-badges">
+              <span class="fx-badge"><img src="assets/fx/emotion-love.svg" alt="">рекомендует</span>
+              <span class="fx-badge is-green"><img src="assets/fx/eyes-green.svg" alt="">17К посмотрели</span>
+            </div>
+          </div>
+        </div>
+        <button class="fx-follow" id="fx-follow" type="button" aria-label="Следить"><img src="assets/fx/user-add.svg" alt=""></button>
+      </div>
+      <div class="fx-nav">
+        <button class="fx-back" id="fx-back" type="button" aria-label="Назад"><img src="assets/arrow-left.svg" alt=""></button>
+        <button class="fx-share" type="button"><img src="assets/fx/share.svg" alt="">Поделиться</button>
+      </div>
+      <div class="fx-list" id="fx-list"></div>
+      <div class="fx-tabs">
+        <button class="fx-tab is-on" data-view="all" type="button">Весь список</button>
+        <button class="fx-tab" data-view="new" type="button">Новое для тебя</button>
+        <div class="home"></div>
+      </div>
+    </div>
+
+    <div class="card" id="card">
+      <div class="card-scroll" id="card-scroll">
+        <div class="cd-status"><p class="status-time">9:41</p><img src="assets/card/levels.svg" alt=""></div>
+        <div class="cd-top">
+          <div class="cd-back"><img id="cd-img" alt=""></div>
+          <div class="cd-tint"></div>
+          <div class="cd-meta">
+            <div class="cd-logo" id="cd-logo"></div>
+            <div class="cd-text"><div class="cd-tags" id="cd-tags"></div><p class="cd-descr" id="cd-descr"></p></div>
+            <div class="cd-actions">
+              <button class="cd-btn cd-watch" id="cd-watch" type="button">Смотреть</button>
+              <button class="cd-btn" type="button" aria-label="Скачать"><img src="assets/card/download.svg" alt=""></button>
+              <button class="cd-btn" id="cd-fav" type="button" aria-label="В избранное"><img src="assets/card/favorite.svg" alt=""></button>
+            </div>
+          </div>
+          <div class="cd-nav">
+            <button class="cd-close" id="cd-close" type="button" aria-label="Закрыть"><img src="assets/card/close.svg" alt=""></button>
+            <div class="cd-more"><img src="assets/card/more.svg" alt=""></div>
+          </div>
+        </div>
+        <div class="cd-seasons" id="cd-seasons" hidden>
+          <div class="cd-seasons-row"><p class="cd-h">Сезоны</p><div class="cd-segs" id="cd-segs"></div></div>
+          <div class="cd-row" id="cd-eps"></div>
+        </div>
+        <div class="cd-tabs"><button class="cd-tab is-on" data-tab="similar" type="button">Похожее</button><button class="cd-tab" data-tab="about" id="cd-about-tab" type="button">О сериале</button></div>
+        <div class="cd-grid" id="cd-grid"></div>
+        <p class="cd-about" id="cd-about" hidden></p>
+        <div class="cd-gallery" id="cd-gallery" hidden><p class="cd-h" id="cd-gallery-h"></p><div class="cd-row" id="cd-colls"></div></div>
+      </div>
+      <div class="cd-home"><div class="home"></div></div>
+    </div>
+  </div>
+  <p class="hint">Полки листаются вправо-влево. Зажмите постер на полсекунды и перетащите его на другую полку: оценка сменится на оценку этой полки.</p>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  if (params.has('embed')) {
+    document.documentElement.classList.add('embed');
+    if (params.get('title')) {
+      document.documentElement.classList.add('is-foreign');
+      document.getElementById('fx-name').textContent = params.get('title');
+    }
+    document.getElementById('fx-back').addEventListener('click', () => parent.postMessage('tl-close', '*'));
+    if (params.get('face')) document.getElementById('fx-ava').src = params.get('face');
+  }
+  const EMBED = params.has('embed');
+  const API = 'https://api.ivi.ru/mobileapi/';
+  const Q = 'app_version=870&country_place_id=41207';
+
+  /* k: c — сериал (compilationinfo), v — фильм/видео (videoinfo); ref — кадр из макета, если в каталоге Иви нет */
+  const TITLES = {
+    vanina: { k: 'c', id: 19450, ref: 1777 },
+    oldskul: { ref: 1778 },
+    history: { k: 'c', id: 20527, ref: 1780 },
+    kommers: { k: 'v', id: 632451, ref: 1779 },
+    heart: { k: 'v', id: 628831, ref: 1781 },
+    tsar: { k: 'v', id: 689982, ref: 1784 },
+    pochka: { k: 'c', id: 19822, ref: 1782 },
+    cheb: { k: 'v', id: 608871, ref: 1785 },
+    pass: { k: 'c', id: 14382, ref: 1783 },
+    mama: { k: 'c', id: 17883, ref: 1786 },
+    vamp: { k: 'c', id: 14684, ref: 1789 },
+    live: { k: 'c', id: 16951, ref: 1787 },
+    med: { k: 'c', id: 15477, ref: 1791 },
+    otp: { k: 'c', id: 21122, ref: 1790 }
+  };
+
+  /* range — какие оценки живут на полке, drop — оценка постера, которого перетащили сюда */
+  const TIERS = [
+    { name: 'легендарный', icon: 'wreath', legend: 1, range: [10, 10], drop: 10,
+      list: [['vanina', 10], ['oldskul', 10], ['history', 10], ['kommers', 10], ['heart', 10]] },
+    { name: 'очень годно', icon: 'medal', color: '#00bf4c', range: [8, 9], drop: 9,
+      list: [['tsar', 8], ['pochka', 9], ['cheb', 8], ['pass', 8], ['heart', 9]] },
+    { name: 'пойдет', icon: 'eyes', color: '#ff8f44', range: [6, 7], drop: 7,
+      list: [['heart', 7], ['mama', 6], ['vamp', 6], ['live', 7], ['kommers', 6]] },
+    { name: 'ужасно', icon: 'whirlpool', color: '#ff3f2e', range: [1, 5], drop: 4,
+      list: [['med', 2], ['otp', 4], ['history', 4], ['kommers', 5], ['heart', 3]] }
+  ];
+
+  const HOLD = 400;
+  const root = document.getElementById('tiers');
+
+  async function loadPoster(t) {
+    if (!t.id) return;
+    try {
+      const url = API + (t.k === 'c' ? 'compilationinfo' : 'videoinfo') + '/v7/?id=' + t.id + '&fields=id,title,posters,short_description,restrict,genres,' + (t.k === 'c' ? 'seasons' : 'localizations.duration') + '&' + Q;
+      const res = (await fetch(url).then((r) => r.json())).result;
+      const pics = (res && res.posters) || [];
+      const hit = pics.find((p) => p.content_format === 'Posters-782x1200') || pics[0];
+      if (hit) t.src = hit.url;
+      const wide = pics.find((p) => p.content_format === 'Posters-3840x2160');
+      if (wide) t.wide = wide.url;
+      if (res) t.info = res;
+    } catch (e) { /* остаётся кадр из макета */ }
+  }
+
+  function tone(n) { return n >= 10 ? 'is-10' : n >= 8 ? 'is-good' : n >= 6 ? 'is-ok' : 'is-bad'; }
+
+  function paintRate(card, n) {
+    card.dataset.rate = n;
+    const el = card.querySelector('.rate');
+    el.className = 'rate ' + tone(n);
+    el.textContent = n;
+  }
+
+  function poster(key, n) {
+    const t = TITLES[key];
+    const el = document.createElement('div');
+    el.className = 'poster';
+    el.dataset.key = key;
+    el.innerHTML = '<img draggable="false" alt="" src="' + (t.src || 'assets/ref/' + t.ref + '.png') + '"><span class="rate"></span>';
+    el.querySelector('img').onerror = function () { this.onerror = null; this.src = 'assets/ref/' + t.ref + '.png'; };
+    paintRate(el, n);
+    return el;
+  }
+
+  let rows = [];
+  Promise.all(Object.values(TITLES).map(loadPoster)).then(() => {
+    if (EMBED) paintList();
+    rows = TIERS.map((tier) => {
+      const row = document.createElement('div');
+      row.className = 'tier';
+      row.innerHTML = '<div class="tier-scroll"><div class="tier-list"></div></div>' +
+        '<div class="tier-tag' + (tier.legend ? ' is-legend' : '') + '"><img src="assets/' + tier.icon + '.svg" alt=""><span' +
+        (tier.color ? ' style="color:' + tier.color + '"' : '') + '>' + tier.name + '</span></div>';
+      row.querySelector('.tier-list').append(...tier.list.map(([key, n]) => poster(key, n)));
+      row._tier = tier;
+      root.append(row);
+      return row;
+    });
+  });
+
+  document.getElementById('plank').addEventListener('click', (e) => {
+    const on = e.currentTarget.getAttribute('aria-checked') === 'true';
+    e.currentTarget.setAttribute('aria-checked', String(!on));
+  });
+
+  let press = null;
+  let drag = null;
+
+  function rowAt(y) {
+    let best = rows[0];
+    let gap = Infinity;
+    rows.forEach((row) => {
+      const r = row.getBoundingClientRect();
+      const d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+      if (d < gap) { gap = d; best = row; }
+    });
+    return best;
+  }
+
+  function dropIn(row, x) {
+    const list = row.querySelector('.tier-list');
+    const cards = [...list.children].filter((c) => c !== drag.gap);
+    const next = cards.find((c) => {
+      const r = c.getBoundingClientRect();
+      return r.left + r.width / 2 > x;
+    }) || null;
+    if (drag.gap.parentNode === list && drag.gap.nextSibling === next) return;
+    list.insertBefore(drag.gap, next);
+  }
+
+  function tick() {
+    if (!drag) return;
+    const sc = drag.row.querySelector('.tier-scroll');
+    const r = sc.getBoundingClientRect();
+    if (drag.x < r.left + 44) sc.scrollLeft -= 8;
+    else if (drag.x > r.right - 44) sc.scrollLeft += 8;
+    else { drag.raf = requestAnimationFrame(tick); return; }
+    dropIn(drag.row, drag.x);
+    drag.raf = requestAnimationFrame(tick);
+  }
+
+  function lift() {
+    const p = press;
+    const rect = p.card.getBoundingClientRect();
+    const ghost = p.card.cloneNode(true);
+    ghost.className = 'poster ghost';
+    document.body.append(ghost);
+    p.card.classList.add('is-gap');
+    drag = { gap: p.card, ghost, dx: p.x - rect.left, dy: p.y - rect.top, x: p.x, y: p.y, row: p.row, raf: 0 };
+    move(p.x, p.y);
+    drag.raf = requestAnimationFrame(tick);
+  }
+
+  function move(x, y) {
+    drag.x = x;
+    drag.y = y;
+    drag.ghost.style.transform = 'translate(' + (x - drag.dx) + 'px,' + (y - drag.dy) + 'px) scale(1.06)';
+    const row = rowAt(y);
+    rows.forEach((r) => r.classList.toggle('is-over', r === row));
+    drag.row = row;
+    dropIn(row, x);
+  }
+
+  function drop() {
+    const d = drag;
+    drag = null;
+    cancelAnimationFrame(d.raf);
+    rows.forEach((r) => r.classList.remove('is-over'));
+    const tier = d.gap.closest('.tier')._tier;
+    const n = +d.gap.dataset.rate;
+    if (n < tier.range[0] || n > tier.range[1]) paintRate(d.gap, tier.drop);
+    const r = d.gap.getBoundingClientRect();
+    d.ghost.style.transition = 'transform 0.16s ease-out';
+    d.ghost.style.transform = 'translate(' + r.left + 'px,' + r.top + 'px)';
+    setTimeout(() => { d.gap.classList.remove('is-gap'); d.ghost.remove(); }, 160);
+    rows.forEach((row) => { row.querySelector('.tier-scroll').scrollTop = 0; });
+  }
+
+  root.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    const scroll = e.target.closest('.tier-scroll');
+    if (!scroll) return;
+    const card = e.target.closest('.poster');
+    scroll.setPointerCapture(e.pointerId);
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, from: scroll.scrollLeft, card, scroll, row: scroll.parentNode, panning: false };
+    if (card && !EMBED) press.timer = setTimeout(lift, HOLD);
+  });
+
+  root.addEventListener('pointermove', (e) => {
+    if (!press || e.pointerId !== press.id) return;
+    if (drag) { move(e.clientX, e.clientY); return; }
+    const dx = e.clientX - press.x;
+    if (Math.abs(dx) > 6 || Math.abs(e.clientY - press.y) > 6) clearTimeout(press.timer);
+    if (Math.abs(dx) > 6 || press.panning) {
+      press.panning = true;
+      press.scroll.classList.add('is-grab');
+      press.scroll.scrollLeft = press.from - dx;
+    }
+  });
+
+  function release(e) {
+    if (!press || e.pointerId !== press.id) return;
+    clearTimeout(press.timer);
+    press.scroll.classList.remove('is-grab');
+    press.scroll.scrollTop = 0;
+    if (drag) drop();
+    else if (press.card && !press.panning && e.type === 'pointerup') openCard(press.card.dataset.key);
+    press = null;
+  }
+  root.addEventListener('pointerup', release);
+  root.addEventListener('pointercancel', release);
+
+  /* ---------- «Новое для тебя»: лента крупных постеров (макет 538:84921) ---------- */
+  function paintList() {
+    const best = {};
+    TIERS.forEach((tier) => tier.list.forEach(([key, n]) => { best[key] = Math.max(best[key] || 0, n); }));
+    const keys = Object.keys(best).filter((k) => TITLES[k].wide).sort((a, b) => best[b] - best[a]);
+    dicts().then((d) => {
+      $('fx-list').innerHTML = keys.map((key, i) => {
+        const t = TITLES[key];
+        const r = t.info || {};
+        const genre = (r.genres || []).map((g) => d.genres[g]).find(Boolean) || '';
+        const sec = r.localizations && r.localizations[0] && r.localizations[0].duration;
+        const seasons = (r.seasons || []).length;
+        const len = t.k === 'c'
+          ? (seasons ? seasons + ' ' + plural(seasons, 'сезон', 'сезона', 'сезонов') : '')
+          : (sec ? Math.floor(sec / 3600) + ' ч ' + Math.round((sec % 3600) / 60) + ' мин' : '');
+        const lead = i % 3 === 1 ? ['12К сейчас смотрят', 'eyes-blue'] : ['Оценил на ' + best[key], 'eyes-blue'];
+        return '<article class="fx-post" data-key="' + key + '">' +
+          '<div class="fx-img"><img alt="" src="' + esc(t.wide) + '">' + (r.restrict != null ? '<span class="fx-age">' + r.restrict + '+</span>' : '') + '</div>' +
+          '<div class="fx-body"><div class="fx-top"><p class="fx-desc">' + esc(r.short_description || r.title || '') + '</p>' +
+          '<button class="fx-fav" type="button" aria-label="В избранное"><img src="assets/fx/favorite.svg" alt=""></button></div>' +
+          '<div class="fx-meta"><span class="is-blue"><img src="assets/fx/' + lead[1] + '.svg" alt="">' + lead[0] + '</span>' +
+          (genre ? '<span>' + esc(genre) + '</span>' : '') + (len ? '<span>' + esc(len) + '</span>' : '') + '</div></div></article>';
+      }).join('');
+    });
+  }
+  document.querySelectorAll('.fx-tab').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.fx-tab').forEach((x) => x.classList.toggle('is-on', x === b));
+    document.documentElement.classList.toggle('is-list', b.dataset.view === 'new');
+    document.getElementById('fx-list').scrollTop = 0;
+  }));
+  document.getElementById('fx-list').addEventListener('click', (e) => {
+    const fav = e.target.closest('.fx-fav');
+    if (fav) { fav.classList.toggle('is-on'); return; }
+    const post = e.target.closest('.fx-post');
+    if (post) openCard(post.dataset.key);
+  });
+
+  /* ---------- карточка контента ---------- */
+  const $ = (id) => document.getElementById(id);
+  const card = $('card');
+  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const plural = (n, a, b, c) => { const m = n % 10; return m === 1 && n % 100 !== 11 ? a : m >= 2 && m <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c; };
+  const api = (path, host) => fetch((host || API) + path + (path.includes('?') ? '&' : '?') + Q).then((r) => r.json());
+  const API2 = 'https://api2.ivi.ru/mobileapi/';
+  const imgUrl = (list, fmt) => {
+    const p = (list || []).find((x) => x.content_format === fmt) || (list || [])[0];
+    return p ? p.url || p.path || '' : '';
+  };
+  let names;
+  const dicts = () => names || (names = Promise.all([api('categories/v6/'), api('countries/v5/')]).then(([c, k]) => {
+    const g = {};
+    (c.result || []).forEach((cat) => (cat.genres || []).forEach((x) => { g[x.id] = x.title; }));
+    return { genres: g, countries: k.result || {} };
+  }));
+  let token = 0;
+  let cardData = null;
+
+  function closeCard() { card.classList.remove('is-open'); token++; }
+  $('cd-close').addEventListener('click', closeCard);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
+  $('cd-fav').addEventListener('click', (e) => e.currentTarget.classList.toggle('is-on'));
+
+  function showTab(tab) {
+    document.querySelectorAll('.cd-tab').forEach((b) => b.classList.toggle('is-on', b.dataset.tab === tab));
+    $('cd-grid').hidden = tab !== 'similar';
+    $('cd-about').hidden = tab !== 'about';
+  }
+  document.querySelectorAll('.cd-tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+  function paintEpisodes(season) {
+    document.querySelectorAll('.cd-seg').forEach((b) => b.classList.toggle('is-on', +b.dataset.season === season));
+    $('cd-eps').innerHTML = cardData.episodes.filter((x) => x.season === season).map((x) => {
+      const min = x.localizations && x.localizations[0] && x.localizations[0].duration;
+      const thumb = imgUrl(x.thumbs, 'Thumb-640x480');
+      return '<div class="cd-ep"><div class="cd-ep-img">' + (thumb ? '<img alt="" src="' + esc(thumb) + '">' : '') + '</div><div class="cd-ep-text"><p>' +
+        esc(x.title || 'Серия ' + x.episode) + '</p><p>' + (min ? Math.round(min / 60) + ' мин' : 'Скоро') + '</p></div></div>';
+    }).join('');
+    $('cd-eps').scrollLeft = 0;
+  }
+
+  async function openCard(key) {
+    const t = TITLES[key];
+    const mine = ++token;
+    const isSeries = t.k === 'c';
+    cardData = { episodes: [] };
+    $('card-scroll').scrollTop = 0;
+    $('cd-img').removeAttribute('src');
+    $('cd-logo').innerHTML = '';
+    $('cd-tags').innerHTML = '';
+    $('cd-descr').textContent = '';
+    $('cd-watch').textContent = 'Смотреть';
+    $('cd-fav').classList.remove('is-on');
+    $('cd-seasons').hidden = true;
+    $('cd-gallery').hidden = true;
+    $('cd-grid').innerHTML = '';
+    $('cd-about').textContent = '';
+    $('cd-about-tab').textContent = isSeries ? 'О сериале' : 'О фильме';
+    showTab('similar');
+    card.classList.add('is-open');
+    if (!t.id) {
+      $('cd-img').src = 'assets/ref/' + t.ref + '.png';
+      $('cd-logo').innerHTML = '<p>' + esc(key === 'oldskul' ? 'Олдскул' : '') + '</p>';
+      return;
+    }
+
+    const infoFields = 'id,title,short_description,synopsis,genres,country,restrict,ivi_rating_10,promo_images,title_image,object_type,' +
+      (isSeries ? 'years,has_upcoming_episodes,seasons' : 'year,localizations.duration');
+    const [info, d] = await Promise.all([api((isSeries ? 'compilationinfo' : 'videoinfo') + '/v7/?id=' + t.id + '&fields=' + infoFields), dicts()]);
+    if (mine !== token) return;
+    const r = info.result;
+    if (!r) return;
+
+    $('cd-img').src = imgUrl(r.promo_images, 'BackgroundImage-1280x720') || t.src || '';
+    const logo = imgUrl(r.title_image, 'TitleImage-UpTo3000x3000');
+    $('cd-logo').innerHTML = logo ? '<img alt="' + esc(r.title) + '" src="' + esc(logo) + '">' : '<p>' + esc(r.title) + '</p>';
+
+    const rate = r.ivi_rating_10 ? r.ivi_rating_10.toFixed(1) : '';
+    const place = [d.countries[r.country]].concat((r.genres || []).slice(0, 2).map((g) => d.genres[g])).filter(Boolean);
+    const sec = r.localizations && r.localizations[0] && r.localizations[0].duration;
+    const years = (r.years || []).length ? (r.years[0] === r.years[r.years.length - 1] ? r.years[0] : r.years[0] + '–' + r.years[r.years.length - 1]) : r.year;
+    const third = [years];
+    if (isSeries) { const n = (r.seasons || []).length; if (n) third.push(n + ' ' + plural(n, 'сезон', 'сезона', 'сезонов')); }
+    else if (sec) third.push(Math.floor(sec / 3600) + ' ч ' + Math.round((sec % 3600) / 60) + ' мин');
+    if (r.restrict != null) third.push(r.restrict + '+');
+    $('cd-tags').innerHTML =
+      (rate ? '<span class="cd-badge">' + (r.has_upcoming_episodes ? '<img src="assets/card/flash.svg" alt="">' : '') + rate + (r.has_upcoming_episodes ? ' • новые серии' : '') + '</span>' : '') +
+      '<span>' + esc(place.join(', ')) + '</span><span>' + esc(third.filter(Boolean).join(' ')) + '</span>';
+    $('cd-descr').textContent = r.short_description || '';
+    $('cd-about').textContent = r.synopsis || r.short_description || '';
+
+    const kind = isSeries ? 2 : 1;
+    const [eps, rec, coll] = await Promise.all([
+      isSeries ? api('videofromcompilation/v7/?id=' + t.id + '&fake=1&from=0&to=99&fields=id,thumbs,episode,season,title,fake,localizations', API2).catch(() => ({})) : {},
+      api('hydra/get/recommendation/v7/?id=' + t.id + '&kind=' + kind + '&scenario_id=ITEM_PAGE&top=16&fields=id,title,posters,object_type', API2).catch(() => ({})),
+      api('collections/v6/?' + (isSeries ? 'compilation_id=' : 'content_id=') + t.id + '&from=0&to=11&fields=id,title,images').catch(() => ({}))
+    ]);
+    if (mine !== token) return;
+
+    cardData.episodes = (eps.result || []).filter((x) => x.season != null);
+    const seasons = [...new Set(cardData.episodes.map((x) => x.season))].sort((a, b) => a - b);
+    if (seasons.length) {
+      const first = cardData.episodes.find((x) => x.season === seasons[0]);
+      $('cd-watch').innerHTML = 'Смотреть<small>' + seasons[0] + ' сезон ' + (first ? first.episode : 1) + ' серия</small>';
+      $('cd-segs').innerHTML = seasons.map((s) => '<button class="cd-seg" type="button" data-season="' + s + '">' + s + '</button>').join('');
+      $('cd-segs').onclick = (e) => { const b = e.target.closest('.cd-seg'); if (b) paintEpisodes(+b.dataset.season); };
+      $('cd-seasons').hidden = false;
+      paintEpisodes(seasons[0]);
+    }
+
+    $('cd-grid').innerHTML = (rec.result || []).filter((x) => x.id !== t.id && imgUrl(x.posters, 'Posters-782x1200')).slice(0, 15)
+      .map((x) => '<div><img alt="" src="' + esc(imgUrl(x.posters, 'Posters-782x1200')) + '"></div>').join('');
+
+    const colls = (coll.result || []).filter((c) => imgUrl(c.images, 'CollectionImage-1380x1770'));
+    if (colls.length) {
+      $('cd-gallery-h').textContent = isSeries ? 'Сериал в подборках' : 'Фильм в подборках';
+      $('cd-colls').innerHTML = colls.map((c) => '<div class="cd-coll"><img alt="" src="' + esc(imgUrl(c.images, 'CollectionImage-1380x1770')) + '"><span>' + esc(c.title) + '</span></div>').join('');
+      $('cd-gallery').hidden = false;
+    }
+  }
+</script>
+</body>
+</html>

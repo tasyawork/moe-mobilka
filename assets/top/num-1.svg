@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="318" height="375" viewBox="0 0 318 375" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="numbers_png">
+<rect id="Rectangle 240662649" y="332.942" width="318" height="38.5898" fill="url(#paint0_linear_0_47)"/>
+<g id="Vector">
+<use xlink:href="#stroke0_0_47" fill="white"/>
+<use xlink:href="#stroke0_0_47" fill="url(#paint1_linear_0_47)"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_47" x1="188.132" y1="332.942" x2="189.144" y2="356.509" gradientUnits="userSpaceOnUse">
+<stop stop-opacity="0"/>
+<stop offset="1"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_47" x1="145.716" y1="143.042" x2="237.668" y2="430.276" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="#131119" stop-opacity="0"/>
+</linearGradient>
+<path id="stroke0_0_47" d="M98 190L69.8051 351H28.1026L46.6462 245.099C42.2256 248.272 37.2308 250.581 31.6513 252.017C26.0718 253.452 19.3436 254.175 11.4667 254.175H8L14.5538 216.756H18.0308C28.841 216.756 38.318 214.457 46.4615 209.839C54.6051 205.231 60.9744 198.614 65.5692 190H98Z"/>
+</defs>
+</svg>

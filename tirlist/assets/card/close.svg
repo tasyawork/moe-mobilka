@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="closeCircle">
+<foreignObject x="-32" y="-32" width="92" height="92"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(16px);clip-path:url(#bgblur_0_0_283_clip_path);height:100%;width:100%"></div></foreignObject><circle id="Background" data-figma-bg-blur-radius="32" cx="14" cy="14" r="14" fill="white" fill-opacity="0.16"/>
+<g id="Vector_1">
+<path d="M8.29289 8.29289C8.68342 7.90237 9.31658 7.90237 9.70711 8.29289L19.7071 18.2929C20.0976 18.6834 20.0976 19.3166 19.7071 19.7071C19.3166 20.0976 18.6834 20.0976 18.2929 19.7071L8.29289 9.70711C7.90237 9.31658 7.90237 8.68342 8.29289 8.29289Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path d="M19.7071 8.29289C19.3166 7.90237 18.6834 7.90237 18.2929 8.29289L8.29289 18.2929C7.90237 18.6834 7.90237 19.3166 8.29289 19.7071C8.68342 20.0976 9.31658 20.0976 9.70711 19.7071L19.7071 9.70711C20.0976 9.31658 20.0976 8.68342 19.7071 8.29289Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+</g>
+</g>
+<defs>
+<clipPath id="bgblur_0_0_283_clip_path" transform="translate(32 32)"><circle cx="14" cy="14" r="14"/>
+</clipPath></defs>
+</svg>

@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="leftIcon">
+<g clip-path="url(#clip0_0_281)">
+<g id="Vector">
+<path d="M16 8C16 12.4183 12.4183 16 8 16C3.58172 16 0 12.4183 0 8C0 3.58172 3.58172 0 8 0C12.4183 0 16 3.58172 16 8Z" fill="url(#paint0_linear_0_281)"/>
+<path d="M10.2002 8.00001L8.64015 12.8H6.44015L8.00015 8.00001H2.67476L3.32543 6.00001H8.65015L10.6002 0H12.8002L10.8502 6.00001H16.0001L16 8L10.2002 8.00001Z" fill="white"/>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_281" x1="-6.33138e-08" y1="6.93333" x2="16.0001" y2="6.93333" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF5C4D"/>
+<stop offset="0.4" stop-color="#EB469F"/>
+<stop offset="1" stop-color="#8341EF"/>
+</linearGradient>
+<clipPath id="clip0_0_281">
+<rect width="16" height="16" rx="8" fill="white"/>
+</clipPath>
+</defs>
+</svg>
