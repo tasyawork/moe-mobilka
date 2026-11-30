@@ -1452,7 +1452,7 @@
   }
 
   /* переключатель вариантов — только на вкладке «Моё» */
-  .phone:is(.is-subs, .is-downloads, .is-history, .is-purchases, .is-feed, .is-search, .is-folder, .is-active, .is-nh-rate) ~ #mine-modes { display: none; }
+  .phone:is(.is-subs, .is-downloads, .is-history, .is-purchases, .is-feed, .is-search, .is-folder, .is-active, .is-nh-rate, .is-nh-itogi) ~ #mine-modes { display: none; }
 
   .history, .history button, .history h1, .history h2,
   .purchases, .purchases button, .purchases h1 { font-family: var(--font); }
@@ -3909,10 +3909,10 @@
   /* ===== Вариант 4 главной «Моё» (макет 597:6081): витрина вместо карусели ===== */
   .nh-hero, .nh-v4bg { display: none; }
   /* «Оценки»: то же свечение сверху, цвет — средний цвет обложки в фокусе */
-  .phone.is-v4.is-nh-rate .nh-v4bg { background: var(--glow, #4a4a4a); transition: background-color 0.6s ease; }
-  .phone.is-v4.is-nh-rate .nh-v4bg > * { display: none; }
+  .phone.is-v4:is(.is-nh-rate, .is-nh-itogi) .nh-v4bg { background: var(--glow, #4a4a4a); transition: background-color 0.6s ease; }
+  .phone.is-v4:is(.is-nh-rate, .is-nh-itogi) .nh-v4bg > * { display: none; }
   /* свечение плавно уходит в чёрный к низу подложки, а не обрезается её краем */
-  .phone.is-v4.is-nh-rate .nh-blur {
+  .phone.is-new-home .nh-blur {
     -webkit-mask-image: linear-gradient(to bottom, #000 35%, rgba(0, 0, 0, 0.5) 65%, transparent);
     mask-image: linear-gradient(to bottom, #000 35%, rgba(0, 0, 0, 0.5) 65%, transparent);
   }
@@ -3969,6 +3969,33 @@
     white-space: nowrap;
   }
   .phone.is-v4.is-new-home .nh-filters { margin-top: 43px; }
+
+  /* ===== «Ивенты»: таб «Итоги года» (макет 639:62432) ===== */
+  .phone:not(.is-events) .nh-short[data-tab="itogi"], .nh-itogi { display: none; }
+  .phone.is-nh-itogi .mine > :not(.nh-blur):not(.nh-top):not(.nh-itogi) { display: none !important; }
+  .phone.is-new-home.is-nh-itogi .nh-itogi { display: block; padding-bottom: 24px; zoom: var(--k, 1); }
+  .it-head { padding: 0 12px; font-size: 20px; line-height: 24px; font-weight: 700; }
+  .it-stories, .it-row { display: flex; gap: 8px; margin-top: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .it-stories::-webkit-scrollbar, .it-row::-webkit-scrollbar { display: none; }
+  .it-story { flex: none; width: 260px; height: 344px; border-radius: 26px; object-fit: cover; scroll-snap-align: start; }
+  .it-month { position: relative; margin-top: 56px; }
+  .it-month::before { content: ""; position: absolute; z-index: -1; right: 0; background: center / 100% 100% no-repeat; mix-blend-mode: screen; pointer-events: none; }
+  .it-month.is-jan::before { top: -187px; width: 264px; height: 437px; background-image: url(assets/itogi/bg-jan.png); }
+  .it-month.is-mar::before { top: -202px; width: 214px; height: 564px; background-image: url(assets/itogi/bg-mar.png); }
+  .it-group { flex: none; display: flex; flex-direction: column; border-radius: 16px; background: #121212; overflow: hidden; scroll-snap-align: start; }
+  .it-posters { display: flex; gap: 2px; }
+  .it-posters img { display: block; width: 160px; height: 240px; border-radius: 16px; object-fit: cover; }
+  .it-date { padding: 8px 0; text-align: center; color: rgba(255, 255, 255, 0.72); font-size: 13px; line-height: 19px; font-weight: 500; }
+  .it-date b { margin-right: 3px; color: #fff; font-size: 17px; font-weight: 700; }
+  .it-badge { display: flex; align-items: center; gap: 6px; margin-top: 16px; padding: 0 12px; font-size: 13px; line-height: 16px; font-weight: 500; }
+  .it-badge.is-violet { color: #a869f0; }
+  .it-badge.is-amber { color: #f5a524; }
+  .it-badge + .it-text { margin-top: 8px; }
+  .it-text { margin-top: 16px; padding: 0 12px; color: rgba(255, 255, 255, 0.56); font-size: 15px; line-height: 20px; }
+  .it-ico { flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+  .it-similar { margin-top: 48px; }
+  .it-similar .dl-post { margin-top: 16px; }
+  .it-similar .dl-post-tags .is-rate { display: flex; align-items: center; gap: 4px; color: #a869f0; }
 
   /* макеты нарисованы на 392px: витрина, карусель и обложки растут пропорционально ширине экрана */
   .phone.is-v3 :is(.nh-top, .nh-hero, .nh-promo, .nh-filters, .nh-feed, .nh-lib) { zoom: var(--k, 1); }
@@ -4060,6 +4087,7 @@
       <div class="nh-blur" aria-hidden="true"><img src="assets/feed/back-blur.png" alt=""><div class="nh-v4bg"><img class="base" src="assets/v4/blur-base.png" alt=""><div class="in"><img class="poster" src="assets/v4/poster-live.png" alt=""></div></div></div>
       <div class="nh-top">
         <button class="nh-short is-on" type="button" data-tab="mine"><span class="nh-blob"><img class="on" src="assets/nh/shortcut-mine.svg" alt=""><img class="off" src="assets/nh/s-mine-off.svg" alt=""></span><span class="nh-short-name">Моё</span></button>
+        <button class="nh-short" type="button" data-tab="itogi"><span class="nh-blob"></span><span class="nh-short-name">Итоги года</span></button>
         <button class="nh-short" type="button" data-tab="rate"><span class="nh-blob"><img class="on is-rating" src="assets/nh/s-rate-on.svg" alt=""><img class="off is-rating" src="assets/nh/s-rate-off.svg" alt=""></span><span class="nh-short-name">Оценки</span></button>
         <button class="nh-short nh-short-subs" type="button" data-tab="subs"><span class="nh-blob nh-blob-subs"><img class="a" src="assets/v3/tab-sub1.png" alt=""><img class="b" src="assets/v3/tab-sub2.png" alt=""></span><span class="nh-short-name">Подписки</span></button>
         <button class="nh-short" type="button" data-tab="dl"><span class="nh-blob"><img class="on" src="assets/nh/s-dl-on.svg" alt=""><img class="off" src="assets/nh/s-dl-off.svg" alt=""></span><span class="nh-short-name">Загрузки</span></button>
@@ -4148,6 +4176,63 @@
           <h2 class="nh-tier-head">ТОП-10 тирлистов для вас<img src="assets/sub-arrow.svg" alt="" width="6" height="16"></h2>
           <div class="nh-tier-list" id="nh-tier-list"></div>
         </div>
+      </section>
+
+      <section class="nh-itogi" id="nh-itogi">
+        <h2 class="it-head">Вспомни свой 2026 год</h2>
+        <div class="it-stories">
+          <img class="it-story" src="assets/itogi/card-hours.jpg" alt="240 часов проведено за просмотром Иви, а это 10 дней в 2026">
+          <img class="it-story" src="assets/itogi/card-day.jpg" alt="Суббота — твой любимый день недели на Иви в 2026 году">
+          <img class="it-story" src="assets/itogi/card-actor.jpg" alt="Актёр года: посмотрено 5 сериалов с Павлом Прилучным">
+          <img class="it-story" src="assets/itogi/card-collection.jpg" alt="Комедии про полицию — любимая подборка на Иви в 2026">
+          <img class="it-story" src="assets/itogi/card-genres.jpg" alt="Топ твоих жанров на Иви в 2026: аниме и мелодрамы">
+        </div>
+
+        <section class="it-month is-jan">
+          <h2 class="it-head">Январь</h2>
+          <div class="it-row">
+            <div class="it-group"><div class="it-posters"><img src="assets/itogi/elki.jpg" alt="Ёлки"><img src="assets/itogi/ny-love.jpg" alt="Новый год, я люблю тебя!"></div><p class="it-date"><b>1</b>января</p></div>
+            <div class="it-group"><div class="it-posters"><img src="assets/itogi/odnazhdy.jpg" alt="Однажды в Новый год"></div><p class="it-date"><b>5</b>января</p></div>
+            <div class="it-group"><div class="it-posters"><img src="assets/itogi/elki.jpg" alt="Ёлки"></div><p class="it-date"><b>12</b>января</p></div>
+          </div>
+          <p class="it-badge is-violet"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.8v10.4c0 .5.6.8 1 .5l8-5.2c.4-.3.4-.8 0-1L4 1.3c-.4-.3-1 0-1 .5Z" fill="currentColor"/></svg>ты пересматривал любимое</p>
+          <p class="it-text">Вы смотрели много новогоднего кино, которое будет не стыдно пересмотреть и в 2027!</p>
+        </section>
+
+        <section class="it-month is-feb">
+          <h2 class="it-head">Февраль</h2>
+          <div class="it-row">
+            <div class="it-group"><div class="it-posters"><img src="assets/itogi/obsessiya.jpg" alt="Обсессия"></div><p class="it-date"><b>4</b>февраля</p></div>
+            <div class="it-group"><div class="it-posters"><img src="assets/itogi/proshlye-zhizni.jpg" alt="Прошлые жизни"></div><p class="it-date"><b>6</b>февраля</p></div>
+            <div class="it-group"><div class="it-posters"><img src="assets/itogi/zhazhda-smerti.jpg" alt="Жажда смерти"></div><p class="it-date"><b>7</b>февраля</p></div>
+            <div class="it-group"><div class="it-posters"><img src="assets/itogi/odinochki.jpg" alt="Одиночки с прицепом"></div><p class="it-date"><b>14</b>февраля</p></div>
+          </div>
+          <p class="it-text">Ты смотрел много нишевого кино от студии А24. Повторим?</p>
+        </section>
+
+        <section class="it-month is-mar">
+          <h2 class="it-head">Март</h2>
+          <div class="it-row">
+            <div class="it-group"><div class="it-posters"><img src="assets/itogi/postuchis.jpg" alt="Постучись в мою дверь"></div><p class="it-date"><b>1 – 14</b>марта</p></div>
+            <div class="it-group"><div class="it-posters"><img src="assets/itogi/dalekiy-gorod.jpg" alt="Далёкий город 3"></div><p class="it-date"><b>16 – 28</b>марта</p></div>
+          </div>
+          <p class="it-badge is-amber"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.2.8 2.6 7.9c-.2.3 0 .7.4.7h3.2l-.9 4.3c-.1.4.4.6.7.3l5.5-7.1c.2-.3 0-.7-.4-.7H7.9L8.9 1.1c.1-.4-.4-.6-.7-.3Z" fill="currentColor"/></svg>ты смотрел 12 часов без остановки</p>
+          <p class="it-text">Ты посмотрел залпом 2 турецких сериала! Уже переезжаешь в Стамбул?</p>
+        </section>
+
+        <section class="it-similar">
+          <h2 class="it-head">Советуем посмотреть похожее</h2>
+          <article class="dl-post">
+            <div class="dl-post-img"><img src="assets/itogi/esche-17.jpg" alt="Ещё 17"></div>
+            <div class="dl-post-body">
+              <div class="dl-post-text">
+                <p>Семнадцатилетний Арас ищет потерянного брата. Встреча с кланом Аккай превращает его жизнь в испытание.</p>
+                <span class="dl-post-tags"><span class="is-rate"><span class="it-ico" style="--ico: url(assets/whirlpool.svg)"></span>7.9 • сразу интересно</span><span>мелодрамы</span><span>1 сезон</span></span>
+              </div>
+              <span class="dl-post-dl"><img src="assets/favorite-20.svg" alt="" width="20" height="20"></span>
+            </div>
+          </article>
+        </section>
       </section>
 
       <section class="watch-block" id="watch-block">
@@ -4271,6 +4356,7 @@
       </header>
       <div class="nh-top">
         <button class="nh-short" type="button" data-tab="mine"><span class="nh-blob"><img class="on" src="assets/nh/shortcut-mine.svg" alt=""><img class="off" src="assets/nh/s-mine-off.svg" alt=""></span><span class="nh-short-name">Моё</span></button>
+        <button class="nh-short" type="button" data-tab="itogi"><span class="nh-blob"></span><span class="nh-short-name">Итоги года</span></button>
         <button class="nh-short" type="button" data-tab="rate"><span class="nh-blob"><img class="on is-rating" src="assets/nh/s-rate-on.svg" alt=""><img class="off is-rating" src="assets/nh/s-rate-off.svg" alt=""></span><span class="nh-short-name">Оценки</span></button>
         <button class="nh-short nh-short-subs is-on" type="button" data-tab="subs"><span class="nh-blob nh-blob-subs"><img class="a" src="assets/v3/tab-sub1.png" alt=""><img class="b" src="assets/v3/tab-sub2.png" alt=""></span><span class="nh-short-name">Подписки</span></button>
         <button class="nh-short" type="button" data-tab="dl"><span class="nh-blob"><img class="on" src="assets/nh/s-dl-on.svg" alt=""><img class="off" src="assets/nh/s-dl-off.svg" alt=""></span><span class="nh-short-name">Загрузки</span></button>
@@ -4626,6 +4712,7 @@
         <div class="nh-blur" aria-hidden="true"><img src="assets/feed/back-blur.png" alt=""></div>
         <div class="nh-top">
           <button class="nh-short" type="button" data-tab="mine"><span class="nh-blob"><img class="on" src="assets/nh/shortcut-mine.svg" alt=""><img class="off" src="assets/nh/s-mine-off.svg" alt=""></span><span class="nh-short-name">Моё</span></button>
+          <button class="nh-short" type="button" data-tab="itogi"><span class="nh-blob"></span><span class="nh-short-name">Итоги года</span></button>
           <button class="nh-short" type="button" data-tab="rate"><span class="nh-blob"><img class="on is-rating" src="assets/nh/s-rate-on.svg" alt=""><img class="off is-rating" src="assets/nh/s-rate-off.svg" alt=""></span><span class="nh-short-name">Оценки</span></button>
         <button class="nh-short nh-short-subs" type="button" data-tab="subs"><span class="nh-blob nh-blob-subs"><img class="a" src="assets/v3/tab-sub1.png" alt=""><img class="b" src="assets/v3/tab-sub2.png" alt=""></span><span class="nh-short-name">Подписки</span></button>
           <button class="nh-short is-on" type="button" data-tab="dl"><span class="nh-blob"><img class="on" src="assets/nh/s-dl-on.svg" alt=""><img class="off" src="assets/nh/s-dl-off.svg" alt=""></span><span class="nh-short-name">Загрузки</span></button>
@@ -4934,7 +5021,8 @@
   </div>
 
   <nav class="modes" id="mine-modes">
-    <button class="mode is-on" type="button" data-mv="4">Вариант 1</button>
+    <button class="mode is-on" type="button" data-mv="4">Стандартный</button>
+    <button class="mode" type="button" data-mv="events">Ивенты</button>
   </nav>
 
 <script>
@@ -7435,13 +7523,17 @@
   }));
 
   document.querySelectorAll('[data-mv]').forEach((button) => button.addEventListener('click', () => {
-    const v4 = button.dataset.mv === '4';
+    const events = button.dataset.mv === 'events';
+    const v4 = button.dataset.mv === '4' || events;
     const v3 = button.dataset.mv === '3' || v4;
     const v2 = button.dataset.mv === '2' || v3;
     document.querySelectorAll('[data-mv]').forEach((item) => item.classList.toggle('is-on', item === button));
     phone.classList.toggle('is-v2', v2);
     phone.classList.toggle('is-v3', v3);
     phone.classList.toggle('is-v4', v4);
+    /* «Ивенты» = «Стандартный» + таб «Итоги года» */
+    phone.classList.toggle('is-events', events);
+    if (!events && phone.classList.contains('is-nh-itogi')) nhTab('mine');
     document.querySelectorAll('.nh-short[data-tab="mine"] .nh-short-name').forEach((n) => { n.textContent = v2 && !v3 ? 'Смотрю' : 'Моё'; });
     const want = v3 ? 'Смотрю' : 'Буду смотреть';
     const chip = [...document.querySelectorAll('.nh-row .nh-chip')].find((item) => item.textContent.trim() === want);
@@ -7564,9 +7656,11 @@
   });
   function nhTab(name) {
     phone.classList.toggle('is-nh-rate', name === 'rate');
+    phone.classList.toggle('is-nh-itogi', name === 'itogi');
     mineEl.querySelectorAll('.nh-top [data-tab]').forEach((b) => b.classList.toggle('is-on', b.dataset.tab === name));
     mineEl.scrollTop = 0;
     if (name === 'rate') { mountRating(); if (rateCar) rateGlow(rateCar.films[rateCar.front()]); }
+    else if (name === 'itogi') phone.style.setProperty('--glow', 'hsl(318 45% 16%)'); /* цвет первой карточки итогов, сильно приглушённый */
     else paintGlow();
   }
   /* табы сверху на всех экранах стоят на одном месте: прокрутка строки общая */
