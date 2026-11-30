@@ -3985,8 +3985,7 @@
   .it-story { flex: none; width: 260px; height: 344px; border-radius: 26px; object-fit: cover; scroll-snap-align: start; }
   .it-month { position: relative; margin-top: 56px; }
   .it-month::before { content: ""; position: absolute; z-index: -1; right: 0; background: center / 100% 100% no-repeat; mix-blend-mode: screen; pointer-events: none; }
-  .it-month.is-jan::before { top: -40px; width: 264px; height: 437px; background-image: url(assets/itogi/bg-jan.png); }
-  .it-month.is-mar::before { top: -40px; width: 214px; height: 564px; background-image: url(assets/itogi/bg-mar.png); }
+  .it-month.is-mar::before { top: -202px; width: 214px; height: 564px; background-image: url(assets/itogi/bg-mar.png); }
   .it-group { flex: none; display: flex; flex-direction: column; border-radius: 16px; background: #121212; overflow: hidden; scroll-snap-align: start; }
   .it-posters { display: flex; gap: 2px; }
   .it-posters img { display: block; width: 160px; height: 240px; border-radius: 16px; object-fit: cover; }
@@ -6461,7 +6460,8 @@
         const thumbs = item.thumbs || [];
         const thumb = thumbs.find((pic) => pic.content_format === 'Thumb-640x480') || thumbs[0];
         const wide = (item.posters || []).find((pic) => pic.content_format === 'Posters-3840x2160');
-        const cover = wide ? wide.url : (thumb ? thumb.url + '/1280x720/' : '');
+        /* кадр именно этого выпуска; постер эпизода у шоу — общая обложка, он только запасной */
+        const cover = thumb ? thumb.url + '/1280x720/' : (wide ? wide.url : '');
         return {
           title: item.title,
           date: item.ivi_release_date || '',
