@@ -1264,7 +1264,7 @@
     -webkit-mask: url(assets/nh/blob-tri.svg) center / 100% 100% no-repeat;
     mask: url(assets/nh/blob-tri.svg) center / 100% 100% no-repeat;
   }
-  .phone.is-new-home #sub-chips .sub-name { font-size: 14px; line-height: 18px; font-weight: 500; }
+  .phone.is-new-home #sub-chips .sub-name { display: block; font-size: 13px; line-height: 16px; font-weight: 500; white-space: nowrap; -webkit-line-clamp: unset; }
   .phone.is-new-home #sub-chips .sub-dot { top: calc(14.6% - 11px); }
   .phone.is-new-home .sub-chip.is-on .sub-face::before,
   .phone.is-new-home .sub-chip.is-on .sub-face::after {
@@ -1640,6 +1640,7 @@
     position: absolute;
     inset: 13.21% 0 0 0;
     overflow: hidden;
+    background: #1c1c1c; /* пока обложка из API не пришла — тёмная плашка, а не один постер на всех */
     border-radius: 13.813px;
     filter: drop-shadow(0 4.604px 18.417px rgba(0, 0, 0, 0.24));
   }
@@ -2525,14 +2526,14 @@
     transition: opacity 460ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  /* затемнение под таб-баром: только снизу вверх, по бокам — сплошная заливка до краёв (без blur, он подсвечивал углы) */
   .tabbar-overlay {
     position: absolute;
-    left: -12.24%;
-    right: -12.24%;
+    left: 0;
+    right: 0;
     bottom: 0;
-    height: 129px;
-    background: linear-gradient(0deg, rgba(0, 0, 0, 0.96) 72%, rgba(0, 0, 0, 0) 100%);
-    filter: blur(24px);
+    height: 170px;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.96) 32%, rgba(0, 0, 0, 0.82) 45%, rgba(0, 0, 0, 0.55) 60%, rgba(0, 0, 0, 0.25) 78%, rgba(0, 0, 0, 0.07) 92%, rgba(0, 0, 0, 0) 100%);
     transition: opacity 460ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -2998,6 +2999,10 @@
     overflow: hidden;
     border-radius: var(--nb-radius-l);
   }
+
+  /* лонг-тап: пока палец на постере, он чуть уменьшается */
+  .feed article, .feed .nb-post-image { transition: transform 200ms ease; }
+  .feed .is-pressed { transform: scale(0.97); }
 
   .nb-post-image > img {
     position: absolute;
@@ -3530,7 +3535,7 @@
     left: 0;
     right: 0;
     bottom: 100%;
-    height: 54px;
+    height: 64px; /* с запасом: фильтры масштабируются (zoom), 54px не доставали до верха экрана */
     background: #000;
   }
   .tl-frame { position: absolute; inset: 0; z-index: 60; width: 100%; height: 100%; border: 0; background: #000; }
@@ -3809,6 +3814,9 @@
   .phone.is-v3 .nh-blob-subs img { display: block; position: static; flex: none; }
   .phone.is-v3 .nh-blob-subs .a { width: 48px; height: 48px; margin: -4px -7px -4px -2px; z-index: 2; }
   .phone.is-v3 .nh-blob-subs .b { width: 40px; height: 40px; margin-left: -12px; z-index: 1; }
+  /* без кружка активного таба под аватарками; тень у первой зашита в картинку — обрезаем её по кругу аватарки */
+  .phone.is-v3 .nh-short.is-on .nh-blob-subs { background: none; }
+  .phone.is-v3 .nh-blob-subs .a { clip-path: circle(41.5% at 45.3% 49.5%); }
   .phone.is-v3 .nh-short-name {
     color: rgba(255, 255, 255, 0.56);
     font-size: 14.506px;
@@ -3923,6 +3931,7 @@
   .nh-v4bg .poster { height: 424.89%; left: -24.14%; top: -87.08%; width: 154.98%; }
   .phone.is-v4.is-new-home:not(.is-nh-rate) .nh-promo { display: none; }
   .phone.is-v4:not(.is-nh-rate) .mine > .nh-top { height: 96px; }
+  .phone.is-v4.is-nh-rate .mine > .nh-top { height: 72px; } /* от табов до постеров ~24px */
   .phone.is-v4.is-new-home:not(.is-nh-rate) .nh-hero { display: block; position: relative; height: 320px; }
   .nh-hero-big {
     position: absolute;
@@ -4639,7 +4648,7 @@
             <div class="collection-art">
               <div class="collection-plug is-back"></div>
               <div class="collection-plug is-mid"></div>
-              <div class="collection-poster"><img src="assets/collection.png" alt="" width="221" height="124.736"></div>
+              <div class="collection-poster"><img alt="" width="221" height="124.736"></div>
             </div>
             <div class="collection-text">
               <div class="collection-copy">
@@ -4656,7 +4665,7 @@
             <div class="collection-art">
               <div class="collection-plug is-back"></div>
               <div class="collection-plug is-mid"></div>
-              <div class="collection-poster"><img src="assets/collection.png" alt="" width="221" height="124.736"></div>
+              <div class="collection-poster"><img alt="" width="221" height="124.736"></div>
             </div>
             <div class="collection-text">
               <div class="collection-copy">
@@ -4670,7 +4679,7 @@
             <div class="collection-art">
               <div class="collection-plug is-back"></div>
               <div class="collection-plug is-mid"></div>
-              <div class="collection-poster"><img src="assets/collection.png" alt="" width="221" height="124.736"></div>
+              <div class="collection-poster"><img alt="" width="221" height="124.736"></div>
             </div>
             <div class="collection-text">
               <div class="collection-copy">
@@ -4684,7 +4693,7 @@
             <div class="collection-art">
               <div class="collection-plug is-back"></div>
               <div class="collection-plug is-mid"></div>
-              <div class="collection-poster"><img src="assets/collection.png" alt="" width="221" height="124.736"></div>
+              <div class="collection-poster"><img alt="" width="221" height="124.736"></div>
             </div>
             <div class="collection-text">
               <div class="collection-copy">
@@ -5503,21 +5512,38 @@
   tabFeed.addEventListener('click', showFeed);
   tabSearch.addEventListener('click', showSearch);
   tabMine.addEventListener('click', () => markTab('mine'));
-  /* «Буду смотреть» из поиска ведёт в «Моё» и сразу к первому тайтлу под закреплёнными фильтрами */
-  document.getElementById('search').addEventListener('click', (event) => {
-    if (!event.target.closest('[data-go="watch"]')) return;
+  /* «Моё» → «Буду смотреть» сразу в проскролленном виде (без видимой прокрутки):
+     фильтры закреплены, первым идёт нужный тайтл (pin — карточка, которую ставим первой) */
+  function openWatchlist(pin) {
     showMine();
     markTab('mine');
     nhTab('mine');
     const chip = [...document.querySelectorAll('.nh-row .nh-chip')].find((item) => item.textContent.trim() === 'Буду смотреть');
     if (chip && !chip.classList.contains('is-on')) chip.click();
-    requestAnimationFrame(() => {
-      const first = document.querySelector('#nh-feed .sub-card');
-      if (!first) return;
-      const filters = document.querySelector('.nh-filters').getBoundingClientRect();
-      const top = first.getBoundingClientRect().top - mineEl.getBoundingClientRect().top + mineEl.scrollTop;
-      mineEl.scrollTo({ top: top - 54 - filters.height - 12, behavior: 'smooth' });
-    });
+    const feed = document.getElementById('nh-feed');
+    feed.querySelectorAll('.is-pin').forEach((el) => el.remove());
+    if (pin) feed.prepend(pin);
+    const filters = document.querySelector('.nh-filters');
+    mineEl.scrollTop = filters.getBoundingClientRect().top - mineEl.getBoundingClientRect().top + mineEl.scrollTop - 54;
+    phone.classList.add('is-nh-stuck');
+  }
+  document.getElementById('search').addEventListener('click', (event) => {
+    if (event.target.closest('[data-go="watch"]')) openWatchlist();
+  });
+  /* блок «Из избранного» в ленте: в «Буду смотреть», и этот тайтл — первым */
+  document.getElementById('feed').addEventListener('click', (event) => {
+    const button = event.target.closest('.nb-post-sp .nb-button');
+    if (!button || !button.textContent.includes('избранн')) return;
+    const post = button.closest('article');
+    const art = post.querySelector('.nb-post-image > img');
+    const age = post.querySelector('.nb-age img');
+    const pin = document.createElement('article');
+    pin.className = 'sub-card is-pin';
+    pin.innerHTML = '<img class="sub-cover" src="' + art.getAttribute('src') + '" alt="">' +
+      '<div class="sub-card-row"><div class="sub-card-text"><p class="sub-card-title">' + esc(art.alt) + '</p>' +
+      '<p class="sub-card-meta">' + (age ? '<span>' + esc(age.alt) + '</span>' : '') + '</p></div>' +
+      '<img src="assets/feed/favorite-remove.svg" alt="" width="20" height="20"></div>';
+    openWatchlist(pin);
   });
   document.getElementById('sr-chips').addEventListener('click', (event) => {
     const chip = event.target.closest('.nb-segment');
@@ -5665,6 +5691,9 @@
     if (!card) return;
     qaX = e.clientX;
     qaY = e.clientY;
+    qaUnpress();
+    qaPress = card.querySelector('.nb-post-image') || card;
+    qaPress.classList.add('is-pressed');
     clearTimeout(qaTimer);
     const open = qaOpen();
     qaTimer = setTimeout(() => {
@@ -5681,10 +5710,18 @@
     if (Math.hypot(e.clientX - qaX, e.clientY - qaY) > 8) {
       clearTimeout(qaTimer);
       qaTimer = 0;
+      qaUnpress();
     }
   });
 
+  let qaPress = null;
+  function qaUnpress() {
+    if (qaPress) qaPress.classList.remove('is-pressed');
+    qaPress = null;
+  }
+
   function qaRelease() {
+    qaUnpress();
     clearTimeout(qaTimer);
     qaTimer = 0;
     if (!qaEat) return;
@@ -5739,6 +5776,10 @@
     clearSheetMotion();
     dlSheet.classList.remove('is-open');
     phone.classList.remove('is-sheet');
+    /* сразу на экран папки внутри «Моё → Загрузки»: «назад» ведёт в загрузки, а не в ленту */
+    showMine();
+    markTab('mine');
+    document.getElementById('downloads-folder').click();
     openFolder(card, true);
   });
 
@@ -5807,6 +5848,12 @@
       dlSheet.style.transition = 'none';
       dlSheet.offsetWidth;
     }
+    /* вверх шторка не отрывается от низа экрана (и не тянет за собой чёрную полосу под таб-баром) — только раскрывается */
+    if (dy < 0) {
+      dlSheet.style.transform = 'translateY(0)';
+      if (dy < -24) dlSheet.classList.add('is-open');
+      return;
+    }
     dlSheet.style.transform = 'translateY(' + dy + 'px)';
   });
 
@@ -5818,7 +5865,7 @@
     const down = drag.dy > 0;
     // ponytail: 96px or 0.7px/ms is a strong dismiss; raise it if flicks close too easily
     const strong = down && drag.dy > 28 && (drag.dy > 96 || drag.peak > 0.7) && !downloading;
-    snapSheet(drag.dy, !down, strong);
+    snapSheet(Math.max(0, drag.dy), !down, strong);
   }
 
   window.addEventListener('pointerup', endSheetDrag);
@@ -6175,6 +6222,19 @@
 
   let suggestTimer = 0;
 
+  /* «Подписки»: сначала три шоу, дальше блогеры подмешиваются через одного */
+  function showsFirst(list, who) {
+    const isShow = (x) => !!shows[who ? who(x) : x].logo;
+    const rest = list.filter(isShow);
+    const people = list.filter((x) => !isShow(x));
+    const out = rest.splice(0, 3);
+    while (rest.length || people.length) {
+      if (people.length) out.push(people.shift());
+      if (rest.length) out.push(rest.shift());
+    }
+    return out;
+  }
+
   function renderSubs(id) {
     clearTimeout(suggestTimer);
     const subs = modes[mode];
@@ -6182,11 +6242,11 @@
     const chips = document.getElementById('sub-chips');
     chips.innerHTML = '<button class="sub-chip' + (id === 'all' ? ' is-on' : '') + '" type="button" data-sub="all">' +
       '<span class="sub-face"><span class="sub-all"></span></span><span class="sub-name">Все</span></button>' +
-      subs.map((who) => '<button class="sub-chip' + (who === id ? ' is-on' : '') + '" type="button" data-sub="' + who + '">' + face(who) + '</button>').join('');
+      showsFirst(subs).map((who) => '<button class="sub-chip' + (who === id ? ' is-on' : '') + '" type="button" data-sub="' + who + '">' + face(who) + '</button>').join('');
     chips.querySelectorAll('[data-sub]').forEach((chip) => chip.addEventListener('click', () => renderSubs(chip.dataset.sub)));
     const few = mode === 'novice' && id === 'all';
     const seen = {};
-    const shown = posts.filter((post) => (id === 'all' ? subs.includes(post.who) : post.who === id))
+    const shown = showsFirst(posts.filter((post) => (id === 'all' ? subs.includes(post.who) : post.who === id)), (post) => post.who)
       .filter((post) => !few || (seen[post.who] = (seen[post.who] || 0) + 1) <= 3).map(subCard);
     if (few) {
       const more = popular.filter((post) => !subs.includes(post.who));
@@ -6924,33 +6984,48 @@
   tinderPoster.addEventListener('pointercancel', swipeEnd);
 
   const cards = document.querySelectorAll('.collection');
+  /* папки грузятся каждая сама по себе: упавший запрос не оставляет остальные без контента */
+  catalog('movies-with-most-oscars', 19).then((oscar) => fillFolder(cards[0], 'Классика Оскара', oscar.slice(0, 8), '17К скачали'));
+  catalog('new-on-ivi', 19).then((picked) => fillFolder(cards[1], 'Подобрали для тебя', picked.slice(0, 8)));
+  const partner = document.querySelector('[data-partner]');
+  const folderFields = 'id,title,restrict,duration,ivi_rating_10,genres,short_description,localizations.duration,posters';
+  const info = (path, id) => fetch(API + path + '/?id=' + id + '&fields=' + folderFields + '&' + Q)
+    .then((response) => response.json()).then((data) => data.result).catch(() => null);
+  const gather = (videos, series) => Promise.all([
+    ...videos.map((id) => info('videoinfo/v7', id)),
+    ...series.map((id) => info('compilationinfo/v7', id))
+  ]).then((items) => items.filter((item) => item && shot(item, 'Posters-3840x2160')));
+  /* Новогодние путешествия: рейс, курорт, праздничные поездки (около 13 ч) */
+  gather([524913, 547456, 596016, 549484, 547771, 513761, 550646], [13616]).then((ready) => {
+    if (ready.length) fillFolder(cards[2], 'Новогодние путешествия', ready);
+  });
+  /* Китай от Trip.com: около 20 ч */
+  gather([670587, 664707, 657907, 664710, 663435, 654344, 575945, 652402, 676706, 676721, 652397, 676708], [19522, 19519, 21008]).then((ready) => {
+    if (ready.length) fillFolder(partner, 'Путешествие в Китай', ready, 'промокод от Trip.com', 'info');
+  });
+  /* «Скачано»: случайный набор примерно на 4 часа — 1–2 фильма и серии «Миллиардов» (сериал целиком не считаем) */
   Promise.all([
-    catalog('nothing-personal-only-business', 7),
-    catalog('movies-with-most-oscars', 19),
-    catalog('new-on-ivi', 19),
+    catalog('nothing-personal-only-business', 39),
+    watched(13694).catch(() => [])
+  ]).then(([items, episodes]) => {
+    const films = items.filter((item) => item.object_type !== 'compilation' && mins(item) >= 60 && mins(item) <= 130)
+      .sort(() => Math.random() - 0.5);
+    const picked = [];
+    let total = 0;
+    const fits = (item) => total < 225 && total + mins(item) <= 260 && !picked.includes(item);
+    const take = (item) => { picked.push(item); total += mins(item); };
+    films.forEach((item) => { if (total + mins(item) <= 190) take(item); });
+    episodes.forEach((item) => { if (fits(item)) take(item); });
+    films.forEach((item) => { if (fits(item)) take(item); });
+    list.replaceChildren();
+    picked.sort(() => Math.random() - 0.5).forEach((item) => addDownload(item));
+    syncPick();
+    refreshDownloadsFolder();
+  });
+  Promise.all([
     catalog('100-by-greatest-actresses', 39),
     loadGenres()
-  ]).then(([downloads, oscar, picked, often, genres]) => {
-    list.replaceChildren();
-    downloads.forEach((item) => addDownload(item));
-    syncPick();
-    fillFolder(cards[0], 'Классика Оскара', oscar.slice(0, 8), '17К скачали');
-    fillFolder(cards[1], 'Подобрали для тебя', picked.slice(0, 8));
-    const partner = document.querySelector('[data-partner]');
-    const fields = 'id,title,restrict,duration,ivi_rating_10,genres,short_description,localizations.duration,posters';
-    const info = (path, id) => fetch(API + path + '/?id=' + id + '&fields=' + fields + '&' + Q).then((response) => response.json()).then((data) => data.result);
-    const gather = (videos, series) => Promise.all([
-      ...videos.map((id) => info('videoinfo/v7', id)),
-      ...series.map((id) => info('compilationinfo/v7', id))
-    ]).then((items) => items.filter((item) => item && shot(item, 'Posters-3840x2160')));
-    /* Новогодние путешествия: рейс, курорт, праздничные поездки (около 13 ч) */
-    gather([524913, 547456, 596016, 549484, 547771, 513761, 550646], [13616]).then((ready) => {
-      if (ready.length) fillFolder(cards[2], 'Новогодние путешествия', ready);
-    });
-    /* Китай от Trip.com: около 20 ч */
-    gather([670587, 664707, 657907, 664710, 663435, 654344, 575945, 652402, 676706, 676721, 652397, 676708], [19522, 19519, 21008]).then((ready) => {
-      if (ready.length) fillFolder(partner, 'Путешествие в Китай', ready, 'промокод от Trip.com', 'info');
-    });
+  ]).then(([often, genres]) => {
     fillMini(often.slice(10, 20), genres);
     fillTinder(often.slice(0, 16).filter((item) => shot(item, 'Posters-3840x2160')).slice(0, 6), often.slice(20, 28));
     refreshDownloadsFolder();
