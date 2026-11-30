@@ -1250,6 +1250,7 @@
   .sub-chip.is-on { color: #fff; }
 
   .sub-face, .sub-face img, .sub-all, .sub-card-ava { border-radius: 50%; }
+  .phone.is-new-home .sub-card-ava { border-radius: 0; -webkit-mask: url(assets/nh/blob-tri.svg) center / 100% 100% no-repeat; mask: url(assets/nh/blob-tri.svg) center / 100% 100% no-repeat; }
 
   .sub-chip.is-on .sub-face {
     box-shadow: 0 0 0 2px #000, 0 0 0 4px #fff;
@@ -1340,6 +1341,10 @@
   }
 
   .sub-card-meta .is-new { color: #00bf4c; }
+  /* «Смотрю»: шильд + мета + 2 тега жанра, при нехватке места переносятся */
+  .sub-card-meta.is-wrap { flex-wrap: wrap; row-gap: 4px; white-space: normal; }
+  .sub-card-meta .is-tag { color: #fff; }
+  .sub-card-meta .is-rate { display: flex; align-items: center; gap: 4px; color: #a869f0; }
 
   .sub-suggest {
     display: flex;
@@ -3951,20 +3956,14 @@
   .nh-hero-mama .dot { position: absolute; left: 140.6px; top: -2.8px; width: 33.8px; height: 33.8px; }
   .nh-hero-match { position: absolute; left: 203px; top: 197px; width: 189px; height: 106.47px; border-radius: 24px; overflow: hidden; }
   .nh-hero-match img { width: 100%; height: 100%; object-fit: cover; }
+  /* подпись — простой текст по центру под блоком, без подложки (макет 589:53642) */
   .nh-hero-cap {
     position: absolute;
-    top: 284px;
-    box-sizing: border-box;
-    padding: 8px 11px;
-    border-radius: 90px;
-    background: rgba(255, 255, 255, 0.09);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    top: 312px;
     color: #fff;
     font-size: 13px;
-    line-height: 20.2px;
+    line-height: 16px;
     font-weight: 500;
-    letter-spacing: -0.168px;
     text-align: center;
     white-space: nowrap;
   }
@@ -4061,6 +4060,7 @@
   }
 
   .nh-chip.is-on { background: rgba(255, 255, 255, 0.32); color: #fff; }
+  .nh-count { margin-left: -3px; min-width: 24px; padding: 0 5px; border-radius: 8px; background: rgba(0, 0, 0, 0.32); color: #fff; font-size: 12px; line-height: 16px; font-weight: 700; text-align: center; }
   .nh-chip img { width: 16px; height: 16px; }
   .nh-chip.is-sort img { width: 12px; height: 12px; }
 
@@ -4103,10 +4103,10 @@
       </section>
       <section class="nh-hero" id="nh-hero">
         <div class="nh-hero-big"><img class="pic" src="assets/v4/poster-live.png" alt=""><img class="rib" src="assets/v4/ribbon.svg" alt="" width="27.42" height="30.58"></div>
-        <p class="nh-hero-cap" style="left:19px;width:154px">хотели посмотреть</p>
+        <p class="nh-hero-cap" style="left:0;width:193px">хотели посмотреть</p>
         <div class="nh-hero-mama"><img src="assets/v4/mama.png" alt=""><img class="dot" src="assets/v4/dot.svg" alt=""></div>
         <div class="nh-hero-match"><img src="assets/v4/match.png" alt=""></div>
-        <p class="nh-hero-cap" style="left:229px;width:137px">любимый канал</p>
+        <p class="nh-hero-cap" style="left:203px;width:189px">любимый канал</p>
       </section>
       <section class="feed-section mine-continue">
         <h2 class="feed-section-title">Продолжить просмотр</h2>
@@ -4156,7 +4156,7 @@
           <span class="nh-filter-pin"><button class="nh-filter-btn" type="button" aria-label="Фильтры"><img src="assets/nh/filter-16.svg" alt="" width="16" height="16"></button></span>
           <button class="nh-chip is-sort" type="button">Недавние<img src="assets/nh/chip-arrow-down.svg" alt="" width="12" height="12"></button>
           <button class="nh-chip is-watching is-on" type="button" data-go="watching">Смотрю</button>
-          <button class="nh-chip" type="button">Буду смотреть</button>
+          <button class="nh-chip" type="button">Буду смотреть<span class="nh-count" data-watch-count>34</span></button>
           <button class="nh-chip" type="button" data-go="start"><img src="assets/nh/chip-start.svg" alt="" width="16" height="16">START</button>
           <button class="nh-chip" type="button" data-go="plus"><img src="assets/nh/chip-yandex.svg" alt="" width="16" height="16">Яндекс Плюс</button>
           <button class="nh-chip" type="button" data-go="purchases-folder">Покупки</button>
@@ -4479,7 +4479,7 @@
           <div class="feed-row sr-chips" id="sr-chips"><button class="sr-filters nb-ctrl-15" type="button"><img src="assets/search/filter.svg" alt="" width="16" height="16">Фильтры</button><img class="sr-dot" src="assets/search/dot.svg" alt="" width="4" height="4"><button class="nb-segment nb-ctrl-15 is-on" type="button">Всё</button><button class="nb-segment nb-ctrl-15" type="button">ТВ</button><button class="nb-segment nb-ctrl-15" type="button">Сериалы</button><button class="nb-segment nb-ctrl-15" type="button">Буду смотреть</button><button class="nb-segment nb-ctrl-15" type="button">Шоу</button><button class="nb-segment nb-ctrl-15" type="button">Детям</button><button class="nb-segment nb-ctrl-15" type="button">Фильмы</button></div>
         </div>
         <div class="feed-row"><div class="sr-stack"><div class="sr-stack-art" style="--sr-c:rgb(127,52,61);--sr-o2:rgba(18,8,9,0.6);--sr-o1:rgba(18,8,9,0.2)"><i></i><i></i><img src="assets/search/stack-1.png" alt=""></div><p class="nb-ctrl-15">История просмотров</p></div><div class="sr-stack"><div class="sr-stack-art" style="--sr-c:rgb(59,63,64);--sr-o2:rgba(35,37,37,0.6);--sr-o1:rgba(35,37,37,0.2)"><i></i><i></i><img src="assets/search/stack-2.png" alt=""></div><p class="nb-ctrl-15">Пересмотреть ещё раз</p></div><div class="sr-stack"><div class="sr-stack-art" style="--sr-c:rgb(103,68,53);--sr-o2:rgba(36,24,18,0.6);--sr-o1:rgba(36,24,18,0.2)"><i></i><i></i><img src="assets/search/stack-3.png" alt=""></div><p class="nb-ctrl-15">Топовые шоу</p></div></div>
-        <section class="sr-section"><div class="nb-block-header is-link" data-go="watch"><div class="sr-hd"><p class="nb-ctrl-17">Буду смотреть</p><p class="nb-text-15 sr-sub">34 видео</p></div><img src="assets/feed/arrow-right-16.svg" alt="" width="6" height="16"></div><div class="feed-row"><div class="sr-poster" style="height:178px"><img src="assets/search/poster-4.png" alt="" width="115" height="178"></div><div class="sr-poster" style="height:176px"><img src="assets/search/poster-5.png" alt="" width="115" height="176"></div><div class="sr-poster" style="height:178px"><img src="assets/search/poster-6.png" alt="" width="115" height="178"></div><div class="sr-poster" style="height:176px"><img src="assets/search/poster-5.png" alt="" width="115" height="176"></div></div></section>
+        <section class="sr-section"><div class="nb-block-header is-link" data-go="watch"><div class="sr-hd"><p class="nb-ctrl-17">Буду смотреть</p><p class="nb-text-15 sr-sub"><span data-watch-count>34</span> видео</p></div><img src="assets/feed/arrow-right-16.svg" alt="" width="6" height="16"></div><div class="feed-row"><div class="sr-poster" style="height:178px"><img src="assets/search/poster-4.png" alt="" width="115" height="178"></div><div class="sr-poster" style="height:176px"><img src="assets/search/poster-5.png" alt="" width="115" height="176"></div><div class="sr-poster" style="height:178px"><img src="assets/search/poster-6.png" alt="" width="115" height="178"></div><div class="sr-poster" style="height:176px"><img src="assets/search/poster-5.png" alt="" width="115" height="176"></div></div></section>
         <section class="sr-section"><div class="nb-block-header"><div class="sr-hd"><p class="nb-ctrl-17">Часто ищут</p></div><img src="assets/feed/arrow-right-16.svg" alt="" width="6" height="16"></div><div class="feed-row"><div class="sr-poster" style="height:178px"><img src="assets/search/poster-1.png" alt="" width="115" height="178"></div><div class="sr-poster" style="height:176px"><img src="assets/search/poster-2.png" alt="" width="115" height="176"></div><div class="sr-poster" style="height:178px"><img src="assets/search/poster-3.png" alt="" width="115" height="178"></div><div class="sr-poster" style="height:176px"><img src="assets/search/poster-2.png" alt="" width="115" height="176"></div></div></section>
         <section class="sr-section"><div class="nb-block-header"><div class="sr-hd"><p class="nb-ctrl-17">Жанры</p></div></div><div class="feed-row"><div class="sr-genre"><div class="sr-genre-art"><div class="sr-genre-img"><div><img src="assets/search/genre-1.png" alt="" style=""></div></div></div><p class="nb-ctrl-15">Детективы</p></div><div class="sr-genre"><div class="sr-genre-art"><div class="sr-genre-img"><div><img src="assets/search/genre-2.png" alt="" style=""></div></div></div><p class="nb-ctrl-15">Ужасы</p></div><div class="sr-genre"><div class="sr-genre-art"><div class="sr-genre-img"><div><img src="assets/search/genre-3.png" alt="" style="object-position:bottom"></div></div></div><p class="nb-ctrl-15">Боевики</p></div></div></section>
         <section class="sr-section"><div class="nb-block-header"><div class="sr-hd"><p class="nb-ctrl-17">Топовые новинки</p></div><img src="assets/feed/arrow-right-16.svg" alt="" width="6" height="16"></div><div class="feed-row"><div class="sr-poster" style="height:178px"><img src="assets/search/poster-7.png" alt="" width="115" height="178"></div><div class="sr-poster" style="height:176px"><img src="assets/search/poster-8.png" alt="" width="115" height="176"></div><div class="sr-poster" style="height:178px"><img src="assets/search/poster-9.png" alt="" width="115" height="178"></div><div class="sr-poster" style="height:179px"><img src="assets/search/poster-10.png" alt="" width="115" height="179"></div></div></section>
@@ -5144,8 +5144,8 @@
     });
   }
 
-  async function catalog(hru, to, from) {
-    const fields = 'id,title,object_type,restrict,duration,ivi_rating_10,genres,content_paid_types,short_description,localizations.duration,localizations.localization_type.title,posters,seasons';
+  async function catalog(hru, to, from, more) {
+    const fields = 'id,title,object_type,restrict,duration,ivi_rating_10,genres,content_paid_types,short_description,localizations.duration,localizations.localization_type.title,posters,seasons' + (more || '');
     const data = await fetch(API + 'collection/catalog/v7/?hru=' + hru + '&from=' + (from || 0) + '&to=' + to + '&sort=relevance&fields=' + fields + '&' + Q).then((response) => response.json());
     return data.result || [];
   }
@@ -5606,7 +5606,7 @@
     showMine();
     markTab('mine');
     nhTab('mine');
-    const chip = [...document.querySelectorAll('.nh-row .nh-chip')].find((item) => item.textContent.trim() === 'Буду смотреть');
+    const chip = [...document.querySelectorAll('.nh-row .nh-chip')].find((item) => item.firstChild.textContent.trim() === 'Буду смотреть');
     if (chip && !chip.classList.contains('is-on')) chip.click();
     const feed = document.getElementById('nh-feed');
     feed.querySelectorAll('.is-pin').forEach((el) => el.remove());
@@ -6855,6 +6855,18 @@
     return true;
   }
   let genreNames = {};
+  /* «Смотрю»: кадр из контента, на котором остановились (Shots / Thumb), а не основной постер; 2 сериала + 2 фильма */
+  let watchFrames = [];
+  const frameOf = (item) => {
+    const shotImg = (item.promo_images || []).find((pic) => /^Shots-/.test(pic.content_format));
+    const thumb = (item.thumbs || [])[0];
+    return shotImg ? shotImg.url : thumb ? thumb.url + '/1280x720/' : '';
+  };
+  Promise.all([catalog('top-v-start', 16, 0, ',promo_images,thumbs'), catalog('new-on-ivi', 24, 0, ',promo_images,thumbs')]).then(([series, films]) => {
+    const framed = (list, isSeries) => list.filter((item) => (item.object_type === 'compilation') === isSeries && frameOf(item)).slice(0, 2);
+    watchFrames = [...framed(series, true), ...framed(films, false)].map((item) => ({ item, still: frameOf(item) }));
+    if (phone.classList.contains('is-v3') && document.querySelector('.nh-chip.is-watching.is-on')) nhLib('watching');
+  });
   function paintActive() {
     const rows = document.getElementById('active-list');
     rows.replaceChildren();
@@ -7169,8 +7181,12 @@
     return null;
   }
 
+  /* сколько тайтлов лежит в «Буду смотреть»: меняется, когда лайкаешь или снимаешь лайк */
+  let watchCount = 34;
   function toggleFav(img) {
     const on = !img.dataset.fav;
+    watchCount = Math.max(0, watchCount + (on ? 1 : -1));
+    document.querySelectorAll('[data-watch-count]').forEach((el) => { el.textContent = String(watchCount); });
     if (on) {
       img.dataset.fav = img.getAttribute('src');
       img.setAttribute('src', FILLED_FAV);
@@ -7536,7 +7552,7 @@
     if (!events && phone.classList.contains('is-nh-itogi')) nhTab('mine');
     document.querySelectorAll('.nh-short[data-tab="mine"] .nh-short-name').forEach((n) => { n.textContent = v2 && !v3 ? 'Смотрю' : 'Моё'; });
     const want = v3 ? 'Смотрю' : 'Буду смотреть';
-    const chip = [...document.querySelectorAll('.nh-row .nh-chip')].find((item) => item.textContent.trim() === want);
+    const chip = [...document.querySelectorAll('.nh-row .nh-chip')].find((item) => item.firstChild.textContent.trim() === want);
     if (chip) chip.click();
     document.getElementById('mine').scrollTop = 0;
   }));
@@ -7747,18 +7763,42 @@
       const wrap = document.createElement('div');
       wrap.className = 'nh-feed-list';
       if (phone.classList.contains('is-v3')) {
-        /* вариант 3: бейдж «ещё N мин», аватар шоу, «⋮» вместо закладки */
-        const v3rows = [{ cover: 'assets/v3/card1.jpg', ava: 'assets/v3/card1-avatar.png', title: 'Мама в 16', meta: '8 сезон 6 выпуск', views: '350К', left: 50, mins: 20 }]
-          .concat(rows.map((row, i) => Object.assign({}, row, { mins: [25, 18, 32, 14, 41, 9][i % 6] })));
-        wrap.innerHTML = v3rows.map((row) =>
-          '<article class="sub-card"><div class="nh-wcover"><img class="sub-cover" src="' + esc(row.cover) + '" alt="">' +
+        /* «Смотрю»: шоу и блогеры — аватар-«капля» и просмотры; фильмы и сериалы — кадр, на котором остановились,
+           шильд («Новая серия» / рейтинг), мета и 2 тега жанра */
+        const tagsOf = (item) => (item.genres || []).map((id) => genreNames[id]).filter((name) => name && !/российск|зарубежн|советск/i.test(name)).slice(0, 2).map((name) => name.toLowerCase());
+        const framed = watchFrames.map(({ item, still }, i) => {
+          const series = item.object_type === 'compilation';
+          const rating = item.ivi_rating_10 ? item.ivi_rating_10.toFixed(1).replace('.', ',') : '';
+          return {
+            cover: still,
+            title: item.title,
+            meta: series ? 'Сезон ' + Math.max(1, (item.seasons || []).length) + ', Серия ' + [4, 7][i % 2]
+              : [lengthLabel(item), item.restrict ? item.restrict + '+' : ''].filter(Boolean).join(', '),
+            shield: series ? 'Новая серия' : '',
+            rate: series ? '' : rating,
+            tags: tagsOf(item).concat(series ? 'сериал' : 'фильм').slice(0, 2),
+            left: [72, 35, 58, 20][i]
+          };
+        });
+        const v3rows = [
+          { cover: 'assets/v3/card1.jpg', ava: 'assets/v3/card1-avatar.png', title: 'Мама в 16', meta: '8 сезон 6 выпуск', views: '350К', left: 50 },
+          { cover: 'assets/feed/back-blur.png', title: 'Лейла', meta: 'Сезон 1, Серия 11', shield: 'Новая серия', tags: ['драма', 'мелодрама'], left: 50 },
+          { cover: 'assets/feed/cont-2.png', title: '1+1', meta: '2011, Фильмы', rate: '8,8', tags: ['комедия', 'драма'], left: 50 }
+        ].concat(framed.length ? framed : rows.slice(2)).map((row, i) => Object.assign({ mins: [20, 25, 18, 32, 14, 41, 9][i % 7] }, row));
+        wrap.innerHTML = v3rows.map((row) => {
+          const extra = row.ava ? '' :
+            (row.shield ? '<span class="is-new">' + esc(row.shield) + '</span>' : '') +
+            (row.rate ? '<span class="is-rate"><span class="it-ico" style="--ico: url(assets/whirlpool.svg)"></span>' + row.rate + '</span>' : '');
+          return '<article class="sub-card"><div class="nh-wcover"><img class="sub-cover" src="' + esc(row.cover) + '" alt="">' +
           '<span class="nb-progress"><span style="right:' + row.left + '%"></span></span>' +
           '<span class="nh-wbadge">ещё ' + row.mins + ' мин</span></div>' +
           '<div class="sub-card-row">' + (row.ava ? '<img class="sub-card-ava" src="' + row.ava + '" alt="">' : '') +
           '<div class="sub-card-text"><p class="sub-card-title">' + esc(row.title) + '</p>' +
-          '<p class="sub-card-meta"><span>' + esc(row.meta) + '</span>' +
+          '<p class="sub-card-meta' + (row.ava ? '' : ' is-wrap') + '">' + extra + '<span>' + esc(row.meta) + '</span>' +
+          (row.tags || []).map((t) => '<span class="is-tag">' + esc(t) + '</span>').join('') +
           (row.views ? '<span class="nh-views"><img src="assets/sub-eye.svg" alt="" width="14" height="14">' + row.views + '</span>' : '') +
-          '</p></div><img src="assets/v3/more.svg" alt="" width="20" height="20"></div></article>').join('');
+          '</p></div><img src="assets/v3/more.svg" alt="" width="20" height="20"></div></article>';
+        }).join('');
       } else {
         wrap.innerHTML = rows.map((row) =>
           '<article class="sub-card"><div class="nh-wcover"><img class="sub-cover" src="' + esc(row.cover) + '" alt="">' +
