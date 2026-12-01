@@ -1995,20 +1995,21 @@
     transition: opacity 320ms ease, transform 380ms cubic-bezier(0.4, 0, 1, 1);
   }
 
+  /* слои в папке — композиция и цвета из макета «Путешествие в Китай»: всегда такие, не под обложку */
   .folder-layer.is-tail {
-    top: 16px;
-    left: 16%;
-    width: 68%;
+    top: 21px;
+    left: 66px;
+    right: 66px;
     height: 48px;
-    background: rgb(22, 22, 22);
+    background: linear-gradient(180deg, #101010, #0b0b0b);
   }
 
   .folder-layer.is-back {
     top: 32px;
-    left: 8%;
-    width: 84%;
+    left: 34px;
+    right: 34px;
     height: 56px;
-    background: rgb(52, 52, 52);
+    background: linear-gradient(180deg, #141414, #0e0e0e);
   }
 
   .phone.is-folder-in .folder:not(.is-posters) .folder-layer.is-tail,
@@ -2019,7 +2020,7 @@
 
   .phone.is-folder-in .folder:not(.is-posters) .folder-layer.is-back { opacity: 1; transition-delay: 140ms; }
 
-  .phone.is-folder-in .folder:not(.is-posters) .folder-layer.is-tail { opacity: 0.55; transition-delay: 220ms; }
+  .phone.is-folder-in .folder:not(.is-posters) .folder-layer.is-tail { opacity: 1; transition-delay: 220ms; }
 
   .folder-layer.is-mid {
     z-index: 1;
@@ -2027,7 +2028,8 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: #000 linear-gradient(to bottom, rgb(28, 28, 28) 0%, rgb(8, 8, 8) 12%, #000 28%);
+    border-radius: 24px 24px 0 0;
+    background: #000 linear-gradient(to bottom, #1e1915 0, #0f0c0a 40px, #080705 80px, #000 170px);
     transition: opacity 420ms ease;
   }
 
@@ -3843,7 +3845,7 @@
   .phone.is-v3 .sub-all { background: rgba(255, 255, 255, 0.16); }
   .phone.is-v3.is-nh-rate .nh-top { margin-bottom: 4px; }
   .phone.is-v3.is-new-home .page .nh-top { height: 77px; }
-  .phone.is-v3.is-new-home .page .collections { margin-top: 0; }
+  .phone.is-v3.is-new-home .page .collections { margin-top: 16px; }
   .phone.is-v3 .page .mini-list, .phone.is-v3 .page .top-title { display: none; }
   .dl-top { display: none; }
   .phone.is-v3 .dl-top { display: flex; flex-direction: column; gap: 16px; margin-top: 40px; }
@@ -5327,9 +5329,6 @@
 
   function copyLeaves(card, placed) {
     stack.classList.toggle('is-spread', !placed);
-    const tone = (card.dataset.tone || '94, 83, 75').split(',').map(Number);
-    stack.querySelector('.is-tail').style.background = shadeLeaf(tone, 0.6, 0.72);
-    stack.querySelector('.is-back').style.background = shadeLeaf(tone, 0.2, 1);
   }
 
   function shift(el, source) {
@@ -5388,16 +5387,12 @@
     if (partner) {
       badge.className = 'folder-badge';
       badge.textContent = '';
-    } else if (card.dataset.badge) {
-      badge.className = 'folder-badge is-on is-' + (card.dataset.badgeTone || 'green');
-      const face = card.dataset.badgeTone === 'info' ? 'assets/happy-face-blue.svg' : 'assets/happy-face.svg';
-      badge.innerHTML = '<img src="' + face + '" alt="" width="14" height="14">' + card.dataset.badge;
     } else {
-      badge.className = 'folder-badge';
-      badge.textContent = '';
+      /* во всех папках, кроме партнёрской, — «17К скачали» */
+      badge.className = 'folder-badge is-on is-green';
+      badge.innerHTML = '<img src="assets/happy-face.svg" alt="" width="14" height="14">17К скачали';
     }
     copyLeaves(card, true);
-    stack.querySelector('.is-mid').style.background = sheetGradient(card);
     folder.hidden = false;
     phone.classList.remove('is-folder-in', 'is-closing');
     folder.querySelector('.folder-scroll').scrollTop = 0;
@@ -5519,7 +5514,7 @@
   }
 
   document.querySelectorAll('.collection').forEach((card) => {
-    card.addEventListener('click', () => openFolder(card));
+    card.addEventListener('click', () => openFolder(card, true)); /* без «бесшовного» перехода */
   });
   document.getElementById('folder-back').addEventListener('click', closeFolder);
 
@@ -5560,7 +5555,6 @@
       card.querySelector('.collection-art').style.visibility = 'hidden';
       card.querySelector('.collection-poster').style.visibility = '';
       copyLeaves(card);
-      stack.querySelector('.is-mid').style.background = sheetGradient(card);
     } else {
       copyLeaves(card, true);
       card.querySelector('.collection-art').style.visibility = '';
