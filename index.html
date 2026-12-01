@@ -1268,7 +1268,7 @@
     -webkit-mask: url(assets/nh/blob-tri.svg) center / 100% 100% no-repeat;
     mask: url(assets/nh/blob-tri.svg) center / 100% 100% no-repeat;
   }
-  .phone.is-new-home #sub-chips .sub-name { display: block; font-size: 13px; line-height: 16px; font-weight: 500; white-space: nowrap; -webkit-line-clamp: unset; }
+  .phone.is-new-home #sub-chips .sub-name { font-size: 13px; line-height: 16px; font-weight: 500; } /* до 2 строк, дальше многоточие */
   .phone.is-new-home #sub-chips .sub-dot { top: calc(14.6% - 11px); }
   .phone.is-new-home .sub-chip.is-on .sub-face::before,
   .phone.is-new-home .sub-chip.is-on .sub-face::after {
@@ -1458,6 +1458,17 @@
     background: rgba(255, 255, 255, 0.16);
     color: #fff;
   }
+
+  .modes-line { display: block; height: 1px; margin: 2px 10px; background: rgba(255, 255, 255, 0.12); }
+  .modes-tabs { display: flex; flex-direction: column; gap: 4px; }
+  .modes-tabs[hidden] { display: none; }
+  .modes-cap { padding: 6px 18px 0; color: rgba(255, 255, 255, 0.4); font-size: 12px; line-height: 16px; font-weight: 500; }
+  .mode-toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .mode-toggle.is-on { background: none; color: #fff; }
+  .mode-switch { position: relative; flex: none; width: 30px; height: 18px; border-radius: 9px; background: rgba(255, 255, 255, 0.2); transition: background-color 0.2s; }
+  .mode-switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+  .mode-toggle.is-on .mode-switch { background: #00bf4c; }
+  .mode-toggle.is-on .mode-switch::after { transform: translateX(12px); }
 
   /* переключатель вариантов — только на вкладке «Моё» */
   .phone:is(.is-subs, .is-downloads, .is-history, .is-purchases, .is-feed, .is-search, .is-folder, .is-active, .is-nh-rate, .is-nh-itogi) ~ #mine-modes { display: none; }
@@ -3464,6 +3475,8 @@
   .phone.is-new-home .sub-info,
   .phone.is-new-home .mine > .mine-title,
   .phone.is-new-home .mine-grid { display: none; }
+  .phone.is-new-home .nh-lib .mine-grid { display: grid; }
+  .nh-lib .sub-coll-title { margin: 16px 0; }
 
   /* размытая подложка сверху: уходит вместе с контентом */
   .phone.is-new-home .nh-blur {
@@ -3548,7 +3561,7 @@
   }
   .tl-frame { position: absolute; inset: 0; z-index: 60; width: 100%; height: 100%; border: 0; background: #000; }
   .nh-tcard { cursor: pointer; }
-  .nh-feed-list { display: flex; flex-direction: column; gap: 24px; }
+  .nh-feed-list { display: flex; flex-direction: column; gap: 40px; } /* между карточками списков «Моё» */
 
   .nh-rate-stage { margin-top: 12px; }
 
@@ -3722,7 +3735,6 @@
   .nh-chip.is-watching { display: none; }
   /* вариант 2: кнопка фильтров первая слева и скроллится вместе с чипами */
   .nh-filter-pin { display: none; }
-  .phone.is-v2 .nh-filter-pin { flex: none; display: flex; }
   .phone.is-v2:not(.is-nh-stuck) .nh-filters { background: none; }
   .nh-filter-btn {
     display: flex;
@@ -3835,6 +3847,22 @@
     white-space: nowrap;
   }
   .phone.is-v3 .nh-short.is-on .nh-short-name { color: #fff; }
+  /* «Избранное» и «Загрузки» — круглые плашки с иконкой (макет 703:101036) */
+  .nh-short[data-tab="rate"] { cursor: default; }
+  .phone.is-v3 .nh-short.is-icon { width: 52px; padding: 0; justify-content: center; align-items: center; }
+  .phone.is-v3 .nh-top { scroll-padding-inline: 12px; } /* докрутка к табу оставляет поле по краю */
+  /* вариант 1 — таблетки «Моё / Оценки / Избранное / Загрузки».
+     вариант 2, табы 1 — «Моё», «Оценки» текстом, «Избранное» и «Загрузки» кружками-иконками;
+     вариант 2, табы 2 — «Моё», кружок «Загрузки» вторым, «Оценки», «Избранное» с аватарками */
+  .phone:not(.is-tabsA):not(.is-tabsB) .nh-short.is-icon,
+  .phone:is(.is-tabsA, .is-tabsB) .nh-short.is-tab1,
+  .phone.is-tabsA .nh-short.nh-short-subs,
+  .phone.is-tabsB .nh-short.is-icon[data-tab="subs"] { display: none; }
+  .phone.is-tabsA .nh-top, .phone.is-tabsA.is-new-home .page .nh-top { justify-content: center; } /* на всех экранах одинаково — без скачков */
+  .phone.is-v3 .nh-short.is-icon[data-tab="subs"].is-on { background: rgba(255, 255, 255, 0.1); } /* «Избранное» не заливается */
+  .phone.is-tabsB .nh-top .nh-short { order: 2; }
+  .phone.is-tabsB .nh-top .nh-short[data-tab="mine"] { order: 0; }
+  .phone.is-tabsB .nh-top .nh-short.is-icon[data-tab="dl"] { order: 1; }
   /* экран «Подписки» внутри главной (макеты 600:29938 и 600:30219): табы сверху вместо шапки */
   .phone.is-v3 .subs > header { display: none; }
   .phone.is-v3 .subs { padding: 55px 0 160px; }
@@ -3979,6 +4007,23 @@
   }
   .phone.is-v4.is-new-home .nh-filters { margin-top: 43px; }
 
+  /* ===== «Вариант 2» (макеты 712:116712 и «скролл вправо» 712:101732): крупный постер + колонка рядом занимают экран,
+     справа выглядывает край следующего постера; при прокрутке следующий крупный постер встаёт к левому краю ===== */
+  .nh-hero3 { display: none; }
+  .phone.is-v4.is-hl3.is-new-home:not(.is-nh-rate) .nh-hero { display: none; }
+  .phone.is-v4.is-hl3.is-new-home:not(.is-nh-rate) .nh-hero3 { display: flex; }
+  .phone.is-v4.is-hl3.is-new-home .nh-filters { margin-top: 32px; } /* от подписей до чипов 40px */
+  .nh-hero3 { gap: 8px; height: 326px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x mandatory; }
+  .nh-hero3::-webkit-scrollbar { display: none; }
+  .h3-col { position: relative; flex: none; width: 179px; height: 326px; }
+  .h3-col.is-big { width: 186px; scroll-snap-align: start; scroll-snap-stop: always; }
+  .h3-col.is-big:last-child { scroll-snap-align: end; } /* последний постер — до упора, левее ему встать некуда */
+  .h3-col > * { position: absolute; left: 0; margin: 0; }
+  .h3-big { top: 0; width: 186px; height: 296px; box-sizing: border-box; border: 0.578px solid rgba(255, 255, 255, 0.12); border-radius: 20px; object-fit: cover; }
+  .h3-card { width: 179px; border-radius: 20px; object-fit: cover; }
+  .h3-blob { left: 12.5px; top: 146px; width: 154px; height: 154px; } /* на 4px ниже постера — не по сетке, как в макете */
+  .h3-cap { right: 0; color: #fff; font-size: 13px; line-height: 16px; font-weight: 500; text-align: center; white-space: nowrap; }
+
   /* ===== «Ивенты»: таб «Итоги года» (макет 639:62432) ===== */
   .phone:not(.is-events) .nh-short[data-tab="itogi"], .nh-itogi { display: none; }
   .phone.is-nh-itogi .mine > :not(.nh-blur):not(.nh-top):not(.nh-itogi) { display: none !important; }
@@ -4006,7 +4051,7 @@
   .it-similar .dl-post-tags .is-rate { display: flex; align-items: center; gap: 4px; color: #a869f0; }
 
   /* макеты нарисованы на 392px: витрина, карусель и обложки растут пропорционально ширине экрана */
-  .phone.is-v3 :is(.nh-top, .nh-hero, .nh-promo, .nh-filters, .nh-feed, .nh-lib) { zoom: var(--k, 1); }
+  .phone.is-v3 :is(.nh-top, .nh-hero, .nh-hero3, .nh-promo, .nh-filters, .nh-feed, .nh-lib) { zoom: var(--k, 1); }
 
   /* Подписки: аватары-«капли», имена жирным, без нижнего зазора */
   .phone.is-new-home .subs-row { padding-bottom: 0; }
@@ -4077,7 +4122,7 @@
   .phone.is-new-home .nh-feed {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 40px;
     margin-top: 8px;
   }
 
@@ -4098,8 +4143,10 @@
         <button class="nh-short is-on" type="button" data-tab="mine"><span class="nh-blob"><img class="on" src="assets/nh/shortcut-mine.svg" alt=""><img class="off" src="assets/nh/s-mine-off.svg" alt=""></span><span class="nh-short-name">Моё</span></button>
         <button class="nh-short" type="button" data-tab="itogi"><span class="nh-blob"></span><span class="nh-short-name">Итоги года</span></button>
         <button class="nh-short" type="button" data-tab="rate"><span class="nh-blob"><img class="on is-rating" src="assets/nh/s-rate-on.svg" alt=""><img class="off is-rating" src="assets/nh/s-rate-off.svg" alt=""></span><span class="nh-short-name">Оценки</span></button>
-        <button class="nh-short nh-short-subs" type="button" data-tab="subs"><span class="nh-blob nh-blob-subs"><img class="a" src="assets/v3/tab-sub1.png" alt=""><img class="b" src="assets/v3/tab-sub2.png" alt=""></span><span class="nh-short-name">Подписки</span></button>
-        <button class="nh-short" type="button" data-tab="dl"><span class="nh-blob"><img class="on" src="assets/nh/s-dl-on.svg" alt=""><img class="off" src="assets/nh/s-dl-off.svg" alt=""></span><span class="nh-short-name">Загрузки</span></button>
+        <button class="nh-short is-icon" type="button" data-tab="subs" aria-label="Избранное"><img src="assets/heart-20.svg" alt="" width="20" height="20"></button>
+        <button class="nh-short is-icon" type="button" data-tab="dl" aria-label="Загрузки"><img src="assets/download-20.svg" alt="" width="20" height="20"></button>
+        <button class="nh-short nh-short-subs" type="button" data-tab="subs"><span class="nh-blob nh-blob-subs"><img class="a" src="assets/v3/tab-sub1.png" alt=""><img class="b" src="assets/v3/tab-sub2.png" alt=""></span><span class="nh-short-name">Избранное</span></button>
+        <button class="nh-short is-tab1" type="button" data-tab="dl"><span class="nh-blob"><img class="on" src="assets/nh/s-dl-on.svg" alt=""><img class="off" src="assets/nh/s-dl-off.svg" alt=""></span><span class="nh-short-name">Загрузки</span></button>
       </div>
       <section class="nh-promo" id="nh-promo">
         <div class="nh-promo-row">
@@ -4116,6 +4163,13 @@
         <div class="nh-hero-mama"><img src="assets/v4/mama.png" alt=""><img class="dot" src="assets/v4/dot.svg" alt=""></div>
         <div class="nh-hero-match"><img src="assets/v4/match.png" alt=""></div>
         <p class="nh-hero-cap" style="left:203px;width:189px">любимый канал</p>
+      </section>
+      <section class="nh-hero3" id="nh-hero3">
+        <div class="h3-col is-big"><img class="h3-big" src="assets/v4/poster-live.png" alt=""><p class="h3-cap" style="top:306px">Из «Буду смотреть»</p></div>
+        <div class="h3-col"><img class="h3-card" style="top:0;height:106px" src="assets/v3/hl-2.png" alt=""><p class="h3-cap" style="top:114px">Любимый канал</p><img class="h3-blob" src="assets/v4/mama.png" alt=""><p class="h3-cap" style="top:306px">Часто смотрите</p></div>
+        <div class="h3-col is-big"><img class="h3-big" src="assets/v4/poster-mediator.jpg" alt=""><p class="h3-cap" style="top:306px">Новый сезон 12 декабря</p></div>
+        <div class="h3-col"><img class="h3-card" style="top:0;height:101px" src="assets/v3/hl-3.png" alt=""><p class="h3-cap" style="top:109px">Напомним 12 декабря</p><img class="h3-card" style="top:135px;height:161px" src="assets/v4/luntik.jpg" alt=""><p class="h3-cap" style="top:306px">Часто пересматриваете</p></div>
+        <div class="h3-col is-big"><img class="h3-big" src="https://thumbs.dfs.ivi.ru/storage0/contents/1/0/b2eb8554dd4a5393a3e7ab6f045254.jpeg" alt=""><p class="h3-cap" style="top:306px">Из «Буду смотреть»</p></div>
       </section>
       <section class="feed-section mine-continue">
         <h2 class="feed-section-title">Продолжить просмотр</h2>
@@ -4164,7 +4218,7 @@
         <div class="nh-row">
           <span class="nh-filter-pin"><button class="nh-filter-btn" type="button" aria-label="Фильтры"><img src="assets/nh/filter-16.svg" alt="" width="16" height="16"></button></span>
           <button class="nh-chip is-sort" type="button">Недавние<img src="assets/nh/chip-arrow-down.svg" alt="" width="12" height="12"></button>
-          <button class="nh-chip is-watching is-on" type="button" data-go="watching">Смотрю</button>
+          <button class="nh-chip is-watching is-on" type="button" data-go="watching">Продолжить просмотр</button>
           <button class="nh-chip" type="button">Буду смотреть<span class="nh-count" data-watch-count>34</span></button>
           <button class="nh-chip" type="button" data-go="start"><img src="assets/nh/chip-start.svg" alt="" width="16" height="16">START</button>
           <button class="nh-chip" type="button" data-go="plus"><img src="assets/nh/chip-yandex.svg" alt="" width="16" height="16">Яндекс Плюс</button>
@@ -4367,8 +4421,10 @@
         <button class="nh-short" type="button" data-tab="mine"><span class="nh-blob"><img class="on" src="assets/nh/shortcut-mine.svg" alt=""><img class="off" src="assets/nh/s-mine-off.svg" alt=""></span><span class="nh-short-name">Моё</span></button>
         <button class="nh-short" type="button" data-tab="itogi"><span class="nh-blob"></span><span class="nh-short-name">Итоги года</span></button>
         <button class="nh-short" type="button" data-tab="rate"><span class="nh-blob"><img class="on is-rating" src="assets/nh/s-rate-on.svg" alt=""><img class="off is-rating" src="assets/nh/s-rate-off.svg" alt=""></span><span class="nh-short-name">Оценки</span></button>
-        <button class="nh-short nh-short-subs is-on" type="button" data-tab="subs"><span class="nh-blob nh-blob-subs"><img class="a" src="assets/v3/tab-sub1.png" alt=""><img class="b" src="assets/v3/tab-sub2.png" alt=""></span><span class="nh-short-name">Подписки</span></button>
-        <button class="nh-short" type="button" data-tab="dl"><span class="nh-blob"><img class="on" src="assets/nh/s-dl-on.svg" alt=""><img class="off" src="assets/nh/s-dl-off.svg" alt=""></span><span class="nh-short-name">Загрузки</span></button>
+        <button class="nh-short is-icon is-on" type="button" data-tab="subs" aria-label="Избранное"><img src="assets/heart-20.svg" alt="" width="20" height="20"></button>
+        <button class="nh-short is-icon" type="button" data-tab="dl" aria-label="Загрузки"><img src="assets/download-20.svg" alt="" width="20" height="20"></button>
+        <button class="nh-short nh-short-subs is-on" type="button" data-tab="subs"><span class="nh-blob nh-blob-subs"><img class="a" src="assets/v3/tab-sub1.png" alt=""><img class="b" src="assets/v3/tab-sub2.png" alt=""></span><span class="nh-short-name">Избранное</span></button>
+        <button class="nh-short is-tab1" type="button" data-tab="dl"><span class="nh-blob"><img class="on" src="assets/nh/s-dl-on.svg" alt=""><img class="off" src="assets/nh/s-dl-off.svg" alt=""></span><span class="nh-short-name">Загрузки</span></button>
       </div>
       <div class="sub-chips" id="sub-chips"></div>
       <div class="sub-feed" id="sub-feed"></div>
@@ -4723,8 +4779,10 @@
           <button class="nh-short" type="button" data-tab="mine"><span class="nh-blob"><img class="on" src="assets/nh/shortcut-mine.svg" alt=""><img class="off" src="assets/nh/s-mine-off.svg" alt=""></span><span class="nh-short-name">Моё</span></button>
           <button class="nh-short" type="button" data-tab="itogi"><span class="nh-blob"></span><span class="nh-short-name">Итоги года</span></button>
           <button class="nh-short" type="button" data-tab="rate"><span class="nh-blob"><img class="on is-rating" src="assets/nh/s-rate-on.svg" alt=""><img class="off is-rating" src="assets/nh/s-rate-off.svg" alt=""></span><span class="nh-short-name">Оценки</span></button>
-        <button class="nh-short nh-short-subs" type="button" data-tab="subs"><span class="nh-blob nh-blob-subs"><img class="a" src="assets/v3/tab-sub1.png" alt=""><img class="b" src="assets/v3/tab-sub2.png" alt=""></span><span class="nh-short-name">Подписки</span></button>
-          <button class="nh-short is-on" type="button" data-tab="dl"><span class="nh-blob"><img class="on" src="assets/nh/s-dl-on.svg" alt=""><img class="off" src="assets/nh/s-dl-off.svg" alt=""></span><span class="nh-short-name">Загрузки</span></button>
+        <button class="nh-short is-icon" type="button" data-tab="subs" aria-label="Избранное"><img src="assets/heart-20.svg" alt="" width="20" height="20"></button>
+        <button class="nh-short is-icon is-on" type="button" data-tab="dl" aria-label="Загрузки"><img src="assets/download-20.svg" alt="" width="20" height="20"></button>
+        <button class="nh-short nh-short-subs" type="button" data-tab="subs"><span class="nh-blob nh-blob-subs"><img class="a" src="assets/v3/tab-sub1.png" alt=""><img class="b" src="assets/v3/tab-sub2.png" alt=""></span><span class="nh-short-name">Избранное</span></button>
+        <button class="nh-short is-tab1 is-on" type="button" data-tab="dl"><span class="nh-blob"><img class="on" src="assets/nh/s-dl-on.svg" alt=""><img class="off" src="assets/nh/s-dl-off.svg" alt=""></span><span class="nh-short-name">Загрузки</span></button>
         </div>
         <header>
           <div class="nav-control">
@@ -5030,8 +5088,16 @@
   </div>
 
   <nav class="modes" id="mine-modes">
-    <button class="mode is-on" type="button" data-mv="4">Стандартный</button>
-    <button class="mode" type="button" data-mv="events">Ивенты</button>
+    <button class="mode is-on" type="button" data-mv="4">Вариант 1</button>
+    <button class="mode" type="button" data-mv="hl3">Вариант 2</button>
+    <span class="modes-line"></span>
+    <button class="mode mode-toggle" type="button" data-ev aria-pressed="false">Ивенты<span class="mode-switch"></span></button>
+    <div class="modes-tabs" id="modes-tabs" hidden>
+      <span class="modes-line"></span>
+      <p class="modes-cap">Табы сверху</p>
+      <button class="mode" type="button" data-tabs="1">Вариант 1</button>
+      <button class="mode is-on" type="button" data-tabs="2">Вариант 2</button>
+    </div>
   </nav>
 
 <script>
@@ -6909,6 +6975,45 @@
     watchFrames = [...framed(series, true), ...framed(films, false)].map((item) => ({ item, still: frameOf(item) }));
     if (phone.classList.contains('is-v3') && document.querySelector('.nh-chip.is-watching.is-on')) nhLib('watching');
   });
+  /* папки подписки: тот же вид, что «Моя коллекция»; открываются экраном подписки с нужным фильтром */
+  const SUB_FOLDERS = [['Сериалы', 'series'], ['Фильмы', 'films'], ['Эксклюзивы', 'ex'], ['Новинки 2026', 'all']];
+  function subFolders(sub, pool) {
+    const used = new Set(pool.slice(0, 6)); /* обложки папок — не из шести постеров выше и не повторяются */
+    return '<div><h2 class="mine-title sub-coll-title">В подписке ' + (sub === 'start' ? 'START' : 'Яндекс Плюс') + '</h2><div class="mine-grid sub-coll">' + SUB_FOLDERS.map(([name, kind]) => {
+      const items = pool.filter((item) => activeFit(item, kind));
+      const cover = items.find((item) => !used.has(item)) || items[0];
+      if (cover) used.add(cover);
+      const src = cover ? shot(cover, 'Posters-3840x2160') + '/448x252/' : '';
+      return '<button class="mine-folder" type="button" data-sub="' + sub + '" data-kind="' + kind + '"><div class="collection-art">' +
+        '<div class="collection-plug is-back"></div><div class="collection-plug is-mid"></div>' +
+        '<div class="collection-poster"><img src="' + src + '" alt=""></div></div>' +
+        '<div class="mine-copy"><p class="mine-name">' + name + '</p><p class="mine-count">' + items.length + ' видео</p></div></button>';
+    }).join('') + '</div></div>';
+  }
+  /* листы за обложкой — насыщенный цвет обложки: средний ярче, задний темнее (как в макете) */
+  function tintFolder(card) {
+    const src = card.querySelector('img').getAttribute('src');
+    if (!src) return;
+    averageColor(src).then((c) => {
+      if (!c || !card.isConnected) return;
+      const gray = c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114;
+      const tone = (k) => 'rgb(' + c.map((n) => Math.max(0, Math.min(255, Math.round((gray + (n - gray) * 1.6) * k)))).join(', ') + ')';
+      card.querySelector('.is-mid').style.background = tone(0.75);
+      card.querySelector('.is-back').style.background = tone(0.4);
+    });
+  }
+  document.getElementById('nh-lib').addEventListener('click', (event) => {
+    const card = event.target.closest('.mine-folder[data-kind]');
+    if (!card) return;
+    activeSub = card.dataset.sub;
+    activeKind = card.dataset.kind;
+    document.querySelectorAll('#active-subs [data-sub]').forEach((el) => el.classList.toggle('is-on', el.dataset.sub === activeSub));
+    document.querySelectorAll('#active-kinds [data-kind]').forEach((el) => el.classList.toggle('is-on', el.dataset.kind === activeKind));
+    document.querySelector('#active .nav-title').textContent = card.querySelector('.mine-name').textContent;
+    document.getElementById('active').scrollTop = 0;
+    showScreen('is-active');
+    paintActive();
+  });
   function paintActive() {
     const rows = document.getElementById('active-list');
     rows.replaceChildren();
@@ -6947,6 +7052,7 @@
     mountCarousel(subPools[button.dataset.sub]);
   });
   document.getElementById('active-open').addEventListener('click', () => {
+    document.querySelector('#active .nav-title').textContent = 'Активные подписки';
     document.getElementById('active').scrollTop = 0;
     showScreen('is-active');
     paintActive();
@@ -7580,24 +7686,31 @@
     document.getElementById('mine').scrollTop = 0;
   }));
 
-  document.querySelectorAll('[data-mv]').forEach((button) => button.addEventListener('click', () => {
-    const events = button.dataset.mv === 'events';
-    const v4 = button.dataset.mv === '4' || events;
-    const v3 = button.dataset.mv === '3' || v4;
-    const v2 = button.dataset.mv === '2' || v3;
-    document.querySelectorAll('[data-mv]').forEach((item) => item.classList.toggle('is-on', item === button));
-    phone.classList.toggle('is-v2', v2);
-    phone.classList.toggle('is-v3', v3);
-    phone.classList.toggle('is-v4', v4);
-    /* «Ивенты» = «Стандартный» + таб «Итоги года» */
-    phone.classList.toggle('is-events', events);
-    if (!events && phone.classList.contains('is-nh-itogi')) nhTab('mine');
-    document.querySelectorAll('.nh-short[data-tab="mine"] .nh-short-name').forEach((n) => { n.textContent = v2 && !v3 ? 'Смотрю' : 'Моё'; });
-    const want = v3 ? 'Смотрю' : 'Буду смотреть';
-    const chip = [...document.querySelectorAll('.nh-row .nh-chip')].find((item) => item.firstChild.textContent.trim() === want);
+  /* вариант главной, ивенты (таб «Итоги года») — отдельно от варианта, табы сверху — выбор только в варианте 2 */
+  const look = { v: '4', events: false, tabs: '2' };
+  function applyLook(reset) {
+    const hl2 = look.v !== '4'; /* вариант 2: свои хайлайты и выбор табов */
+    phone.classList.add('is-v2', 'is-v3', 'is-v4');
+    phone.classList.toggle('is-hl3', look.v === 'hl3');
+    phone.classList.toggle('is-events', look.events);
+    phone.classList.toggle('is-tabsA', hl2 && look.tabs === '1');
+    phone.classList.toggle('is-tabsB', hl2 && look.tabs === '2');
+    if (!look.events && phone.classList.contains('is-nh-itogi')) nhTab('mine');
+    document.querySelectorAll('[data-mv]').forEach((item) => item.classList.toggle('is-on', item.dataset.mv === look.v));
+    document.querySelectorAll('[data-tabs]').forEach((item) => item.classList.toggle('is-on', item.dataset.tabs === look.tabs));
+    const ev = document.querySelector('[data-ev]');
+    ev.classList.toggle('is-on', look.events);
+    ev.setAttribute('aria-pressed', String(look.events));
+    document.getElementById('modes-tabs').hidden = !hl2;
+    if (!reset) return;
+    document.getElementById('nh-hero3').scrollLeft = 0;
+    const chip = [...document.querySelectorAll('.nh-row .nh-chip')].find((item) => item.firstChild.textContent.trim() === 'Продолжить просмотр');
     if (chip) chip.click();
     document.getElementById('mine').scrollTop = 0;
-  }));
+  }
+  document.querySelectorAll('[data-mv]').forEach((button) => button.addEventListener('click', () => { look.v = button.dataset.mv; applyLook(true); }));
+  document.querySelector('[data-ev]').addEventListener('click', () => { look.events = !look.events; applyLook(false); });
+  document.querySelectorAll('[data-tabs]').forEach((button) => button.addEventListener('click', () => { look.tabs = button.dataset.tabs; applyLook(false); }));
   /* свечение: средний цвет постера, который сейчас в фокусе карусели */
   const glowColors = [];
   /* тот же оттенок, но достаточно яркий и насыщенный, чтобы свечение читалось на чёрном */
@@ -7724,22 +7837,27 @@
     else paintGlow();
   }
   /* табы сверху на всех экранах стоят на одном месте: прокрутка строки общая */
+  let tabX = 0;
   (function syncTabs() {
     const rows = [...document.querySelectorAll('.nh-top')];
-    let x = 0, lock = false;
+    let lock = false;
     rows.forEach((row) => row.addEventListener('scroll', () => {
       if (lock || !row.offsetWidth) return;
-      x = row.scrollLeft;
+      tabX = row.scrollLeft;
     }, { passive: true }));
     function apply() {
       lock = true;
-      rows.forEach((row) => { if (row.offsetWidth) row.scrollLeft = x; });
+      rows.forEach((row) => { if (row.offsetWidth) row.scrollLeft = tabX; });
       requestAnimationFrame(() => { lock = false; });
     }
     new MutationObserver(() => { apply(); requestAnimationFrame(apply); }).observe(phone, { attributes: true, attributeFilter: ['class'] });
   })();
   document.querySelectorAll('.nh-top [data-tab]').forEach((button) => button.addEventListener('click', () => {
     const tab = button.dataset.tab;
+    if (tab === 'rate') return; /* «Оценки» пока не открываются ни в одном варианте */
+    /* выбранный таб целиком в кадре: «Избранное» стоит последним и уходит за край */
+    button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    tabX = button.parentElement.scrollLeft;
     if (tab === 'subs') {
       document.getElementById('subs-open').click();
       return;
@@ -7890,9 +8008,10 @@
       /* ponytail: «plus» пока из подборки new-on-ivi — заменить на каталог Яндекс Плюса, когда будет API */
       const wrap = document.createElement('div');
       wrap.className = 'nh-feed-list';
-      wrap.innerHTML = subPools[kind].filter((item) => item.posters && item.posters.some((p) => p.content_format === 'Posters-3840x2160'))
-        .map((item) => titleCard(item, false)).join('');
+      const pool = subPools[kind].filter((item) => item.posters && item.posters.some((p) => p.content_format === 'Posters-3840x2160'));
+      wrap.innerHTML = pool.slice(0, 6).map((item) => titleCard(item, false)).join('') + subFolders(kind, pool);
       box.replaceChildren(wrap);
+      wrap.querySelectorAll('.mine-folder').forEach(tintFolder);
       return;
     }
     const src = document.getElementById('history-list');
