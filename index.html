@@ -2266,9 +2266,7 @@
     height: 40px;
     padding: 0 16px;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.16);
-    -webkit-backdrop-filter: blur(7.85px);
-    backdrop-filter: blur(7.85px);
+    background: #df334b; /* цвет из макета 654:79541 */
     font-size: 13px;
     line-height: 16px;
     font-weight: 500;
@@ -5149,6 +5147,10 @@
         row.innerHTML = still(shot(item, 'Posters-3840x2160')) + rowText(item, true) +
           '<img class="episode-dl" src="assets/download-collection.svg" alt="" width="17.5" height="17.5009">';
       }
+      if (item.id != null) {
+        row.dataset.id = String(item.id);
+        row.dataset.k = item.object_type === 'compilation' ? 'c' : 'v';
+      }
       folderList.append(row);
     });
   }
@@ -7134,7 +7136,7 @@
   catalog('movies-with-most-oscars', 19).then((oscar) => fillFolder(cards[0], 'Классика Оскара', oscar.slice(0, 8), '17К скачали'));
   catalog('new-on-ivi', 19).then((picked) => fillFolder(cards[1], 'Подобрали для тебя', picked.slice(0, 8)));
   const partner = document.querySelector('[data-partner]');
-  const folderFields = 'id,title,restrict,duration,ivi_rating_10,genres,short_description,localizations.duration,posters';
+  const folderFields = 'id,title,object_type,restrict,duration,ivi_rating_10,genres,short_description,localizations.duration,posters';
   const info = (path, id) => fetch(API + path + '/?id=' + id + '&fields=' + folderFields + '&' + Q)
     .then((response) => response.json()).then((data) => data.result).catch(() => null);
   const gather = (videos, series) => Promise.all([
@@ -7762,6 +7764,14 @@
     { name: 'Иван Иванов', face: 'assets/proof-user-1.png', icon: 'heart-solid', text: 'попадание на 87%', green: true },
     { name: 'Иван Иванов', face: 'assets/proof-user-2.png', icon: 'heart-solid-white', text: 'попадание на 87%', green: false }
   ];
+  /* тайтл в папке загрузок → карточка контента (та же, что в тирлисте: tirlist/index.html в режиме card) */
+  folderList.addEventListener('click', (event) => {
+    if (phone.classList.contains('is-deleting') || event.target.closest('.episode-dl, .poster-dl')) return;
+    const row = event.target.closest('.episode, .poster-item');
+    if (!row || !row.dataset.id) return;
+    tlFrame.src = 'tirlist/index.html?embed=1&card=' + row.dataset.id + '&k=' + row.dataset.k;
+    tlFrame.hidden = false;
+  });
   /* чужой тирлист открывается экраном из прототипа moe-tirlist (папка tirlist/) */
   const tlFrame = document.getElementById('tl-frame');
   document.getElementById('nh-tier-list').addEventListener('click', (event) => {

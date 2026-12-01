@@ -406,6 +406,7 @@
   }
   const EMBED = params.has('embed');
   const MINE = params.has('mine');
+  const CARD_ONLY = params.has('card');
   const K = () => parseFloat(document.body.style.zoom) || 1;
   const API = 'https://api.ivi.ru/mobileapi/';
   const Q = 'app_version=870&country_place_id=41207';
@@ -670,7 +671,7 @@
     const stage = byId('st-stage');
     const W = stage.offsetWidth;
     const H = stage.offsetHeight;
-    const engine = M.Engine.create({ gravity: { x: 0, y: 1, scale: 0.002 }, positionIterations: 10, velocityIterations: 8 });
+    const engine = M.Engine.create({ gravity: { x: 0, y: 1, scale: 0.0015 }, positionIterations: 10, velocityIterations: 8 });
     const T = 200;
     const floorY = H - 30;
     const wall = (x, y, w, h, cat) => M.Bodies.rectangle(x, y, w, h, { isStatic: true, collisionFilter: { category: cat || 1 } });
@@ -685,7 +686,7 @@
     const { M, engine, stage, size } = phys;
     const body = M.Bodies.rectangle(x, y, size, size, {
       chamfer: { radius: size * 0.3 }, angle: (Math.random() - 0.5) * 0.9,
-      restitution: 0.14, friction: 0.45, frictionAir: falling ? 0.012 : 0.006, density: 0.002,
+      restitution: 0.12, friction: 0.5, frictionAir: falling ? 0.03 : 0.01, density: 0.002,
       collisionFilter: { category: 1, mask: falling ? 1 : 0xffff }
     });
     const el = document.createElement('div');
@@ -714,7 +715,7 @@
       const x = Math.min(W - half, Math.max(half, body.position.x));
       const y = Math.min(floorY - half, b.falling ? body.position.y : Math.max(half, body.position.y));
       if (x !== body.position.x || y !== body.position.y) { phys.M.Body.setPosition(body, { x, y }); phys.M.Body.setVelocity(body, { x: 0, y: 0 }); }
-      if (b.falling && body.position.y > half + 4) { b.falling = false; body.collisionFilter.mask = 0xffff; body.frictionAir = 0.006; }
+      if (b.falling && body.position.y > half + 4) { b.falling = false; body.collisionFilter.mask = 0xffff; body.frictionAir = 0.01; }
       b.el.style.transform = 'translate(' + (body.position.x - half).toFixed(1) + 'px,' + (body.position.y - half).toFixed(1) + 'px) rotate(' + body.angle.toFixed(3) + 'rad)';
     });
   }
@@ -757,7 +758,7 @@
         total += 1;
         writeSaves(total);
         byId('st-num').textContent = String(total);
-      }, 200 + i * 300);
+      }, 300 + i * 440);
     }
     if (fresh > add) writeSaves(total + fresh);
   }
@@ -777,7 +778,7 @@
       const hit = phys.blocks.find((b) => phys.M.Bounds.contains(b.body.bounds, p) && phys.M.Vertices.contains(b.body.vertices, p));
       if (!hit) return;
       try { stage.setPointerCapture(e.pointerId); } catch (err) {}
-      const c = phys.M.Constraint.create({ pointA: p, bodyB: hit.body, pointB: { x: p.x - hit.body.position.x, y: p.y - hit.body.position.y }, angleB: hit.body.angle, stiffness: 0.3, damping: 0.06, length: 0 });
+      const c = phys.M.Constraint.create({ pointA: p, bodyB: hit.body, pointB: { x: p.x - hit.body.position.x, y: p.y - hit.body.position.y }, angleB: hit.body.angle, stiffness: 0.18, damping: 0.08, length: 0 });
       phys.M.Composite.add(phys.engine.world, c);
       hit.el.classList.add('is-grab');
       phys.grab = { c, hit, id: e.pointerId };
@@ -791,7 +792,7 @@
       phys.M.Composite.remove(phys.engine.world, c);
       hit.el.classList.remove('is-grab');
       const v = hit.body.velocity;
-      const cap = (n) => Math.max(-30, Math.min(30, n));
+      const cap = (n) => Math.max(-22, Math.min(22, n));
       phys.M.Body.setVelocity(hit.body, { x: cap(v.x), y: cap(v.y) });
       phys.grab = null;
     };
@@ -819,7 +820,11 @@
   let token = 0;
   let cardData = null;
 
-  function closeCard() { card.classList.remove('is-open'); token++; }
+  function closeCard() {
+    if (CARD_ONLY) { parent.postMessage('tl-close', '*'); return; }
+    card.classList.remove('is-open');
+    token++;
+  }
   $('cd-close').addEventListener('click', closeCard);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
   $('cd-fav').addEventListener('click', (e) => e.currentTarget.classList.toggle('is-on'));
@@ -920,6 +925,12 @@
       $('cd-colls').innerHTML = colls.map((c) => '<div class="cd-coll"><img alt="" src="' + esc(imgUrl(c.images, 'CollectionImage-1380x1770')) + '"><span>' + esc(c.title) + '</span></div>').join('');
       $('cd-gallery').hidden = false;
     }
+  }
+
+  /* ?card=<id>&k=c|v — сразу карточка этого тайтла (клик по тайтлу в папке загрузок) */
+  if (CARD_ONLY) {
+    TITLES.ext = { k: params.get('k') === 'c' ? 'c' : 'v', id: +params.get('card') };
+    openCard('ext');
   }
 </script>
 </body>
