@@ -1639,18 +1639,20 @@
     height: 143.718px;
   }
 
+  /* листы за обложкой закрытой папки (posterPlug): по центру постера, радиус large 16px;
+     posterPlug 1 — уже постера на 10%, выступает над ним на 8px; posterPlug 2 — уже на 20%, выступает над первым ещё на 6px */
   .collection-plug {
     position: absolute;
-    border-radius: 13.813px;
+    border-radius: 16px;
   }
 
   .collection-plug.is-back {
-    inset: 0 9.5% 29.7% 9.5%;
+    inset: calc(13.21% - 14px) 10% 40% 10%;
     background: rgb(28, 28, 28);
   }
 
   .collection-plug.is-mid {
-    inset: 5.66% 5% 16.23% 5%;
+    inset: calc(13.21% - 8px) 5% 30% 5%;
     background: rgb(58, 58, 58);
   }
 
@@ -6165,8 +6167,10 @@
   function paintPlugs(root, src) {
     averageColor(src).then((color) => {
       if (!color || !root.isConnected) return;
-      root.querySelector('.is-back').style.background = shadeLeaf(color, 0.6, 0.72);
-      root.querySelector('.is-mid').style.background = shadeLeaf(color, 0.2, 1);
+      /* цвет обложки (100%) + сверху #120809: 20% у первого листа, 60% у второго */
+      const dim = (a) => 'rgb(' + color.map((n, i) => Math.round(n * (1 - a) + [18, 8, 9][i] * a)).join(', ') + ')';
+      root.querySelector('.is-mid').style.background = dim(0.2);
+      root.querySelector('.is-back').style.background = dim(0.6);
       root.dataset.tone = color.join(', ');
     });
   }
