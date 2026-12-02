@@ -1856,6 +1856,8 @@
   }
 
   .phone.is-folder .folder-bg { opacity: 1; }
+  /* статичное открытие папки загрузок: всё появляется сразу, без нативных переходов */
+  .phone.is-folder-static :is(.folder, .folder *, .folder-cta, .top-shade) { transition: none !important; animation: none !important; }
 
   .folder-shield {
     position: absolute;
@@ -2620,10 +2622,7 @@
     pointer-events: none;
   }
 
-  .phone.is-loading .tab-glyph > img,
-  .phone.is-loaded .tab-glyph > img { visibility: hidden; }
-  .phone.is-loading .tab-load,
-  .phone.is-loaded .tab-done { display: block; }
+  /* при скачивании иконка «Моё» в таббаре статичная: кольцо прогресса и галочку не показываем */
 
   .tab-ring { display: block; }
   .tab-ring-track { fill: none; stroke: rgba(255, 255, 255, 0.32); stroke-width: 2; }
@@ -5490,6 +5489,7 @@
       parkAll(card);
       card.querySelector('.collection-poster').style.visibility = 'hidden';
     }
+    phone.classList.toggle('is-folder-static', jump);
     phone.classList.add('is-folder');
     from = true;
     card.style.visibility = '';
@@ -5525,7 +5525,7 @@
       document.getElementById('folder-partner').hidden = true;
       resetLeaves(card);
       clearStack();
-      phone.classList.remove('is-folder', 'is-folder-in', 'is-closing');
+      phone.classList.remove('is-folder', 'is-folder-in', 'is-closing', 'is-folder-static');
       openCard = null;
       from = null;
       return;
@@ -8062,6 +8062,13 @@
     chip.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
     row.querySelectorAll('.nh-chip:not(.is-sort)').forEach((item) => item.classList.toggle('is-on', item === chip));
     nhLib(chip.dataset.go === 'purchases-folder' ? 'purchases' : chip.dataset.go === 'history-folder' ? 'history' : chip.dataset.go || '');
+    /* если проскроллили ниже начала списка — новый список показываем с начала, сразу под прилипшими фильтрами */
+    const filters = row.closest('.nh-filters');
+    const list = document.getElementById(phone.classList.contains('is-nh-lib') ? 'nh-lib' : 'nh-feed');
+    if (filters && list && list.offsetParent) {
+      const gap = list.getBoundingClientRect().top - filters.getBoundingClientRect().bottom - 8;
+      if (gap < 0) mineEl.scrollTo({ top: mineEl.scrollTop + gap, behavior: 'instant' });
+    }
   }));
 
   catalog('new-on-ivi', 12).then((items) => {
