@@ -64,10 +64,13 @@
   body.is-v3 [data-g="Мои списки"] { display: none; }
   .look button.is-on { background: rgba(255,255,255,.16); color: #fff; }
   @media (max-width: 500px) {
-    /* служебная панель прототипа: явно отделена от интерфейса — другой фон, подпись, пунктир снизу */
-    .look { position: static; transform: none; flex-direction: row; flex-wrap: wrap; justify-content: center; margin: -54px 0 62px; padding: 64px 12px 14px; border-radius: 0; background: #2b2d42; border-bottom: 1px dashed rgba(255,255,255,.35); }
-    .look button { background: rgba(0,0,0,.25); }
+    /* макет 863:210573: панель вариантов лежит слоем ПОД экраном; экран-карточка съезжает вниз и открывает её */
+    .look { position: fixed; z-index: 0; top: 0; left: 0; right: 0; height: 140px; transform: none; flex-direction: row; justify-content: center; align-items: flex-start; padding: 40px 12px 0; border-radius: 0; background: #111; }
     .look button.is-on { background: #fff; color: #000; }
+    .phone { z-index: 1; transition: transform .35s cubic-bezier(.2,.8,.2,1), border-radius .35s; will-change: transform; }
+    .phone.is-drag { transition: none; }
+    html, body, .scroll { overscroll-behavior: none; }
+    .phone.is-open, .phone.is-drag { border-radius: 54px 54px 0 0; }
   }
 
   .card { position: relative; margin: 6px 0 0; background: #141414; border-radius: 20px; }
@@ -145,13 +148,25 @@
 
   <div class="scroll">
     <div class="glow"></div>
-    <script>/* на телефоне переключатель вариантов живёт над экраном: виден, только если оттянуть вниз */ if (innerWidth <= 500) addEventListener('DOMContentLoaded', () => { const l = document.getElementById('look'), sc = document.querySelector('.scroll'); sc.prepend(l); const H = l.offsetHeight + 62 - 54; sc.scrollTop = H;
-      /* обычный скролл (и инерция) упирается в верх прототипа; панель открывается только сильным оттягиванием пальцем, начатым уже от верха */
-      let pull = false, touching = false, open = false;
-      sc.addEventListener('touchstart', () => { touching = true; pull = open || sc.scrollTop <= H + 2; }, { passive: true });
-      sc.addEventListener('touchend', () => { touching = false; if (sc.scrollTop < H) { open = sc.scrollTop < H * 0.25; sc.scrollTo({ top: open ? 0 : H, behavior: 'smooth' }); } });
-      sc.addEventListener('scroll', () => { if (sc.scrollTop < H && !open && !(touching && pull)) sc.scrollTop = H; if (sc.scrollTop >= H) open = false; }, { passive: true });
-      l.addEventListener('click', () => setTimeout(() => { open = false; sc.scrollTo({ top: H, behavior: 'smooth' }); }, 250)); });</script>
+    <script>/* на телефоне: потянуть экран вниз от самого верха с усилием → экран съезжает и открывает панель вариантов под ним */
+    if (innerWidth <= 500) addEventListener('DOMContentLoaded', () => {
+      const ph = document.querySelector('.phone'), sc = document.querySelector('.scroll'), OPEN = 101, NEED = 70;
+      let y0 = null, d = 0, open = false;
+      const set = (v) => { ph.style.transform = v ? 'translateY(' + v + 'px)' : ''; };
+      const close = () => { open = false; ph.classList.remove('is-open'); set(0); };
+      sc.addEventListener('touchstart', (e) => { y0 = (sc.scrollTop <= 0 || open) ? e.touches[0].clientY : null; d = 0; }, { passive: true });
+      sc.addEventListener('touchmove', (e) => {
+        if (y0 == null) return; const dy = e.touches[0].clientY - y0;
+        if (!open && dy <= 0) { y0 = null; return; }
+        e.preventDefault(); ph.classList.add('is-drag');
+        d = open ? Math.max(0, Math.min(OPEN, OPEN + dy)) : Math.min(OPEN + 20, dy * 0.45); /* сопротивление: тянуть надо примерно на 160px */
+        set(d);
+      }, { passive: false });
+      sc.addEventListener('touchend', () => { if (y0 == null) return; y0 = null; ph.classList.remove('is-drag');
+        if (d >= NEED) { open = true; ph.classList.add('is-open'); set(OPEN); } else close(); });
+      ph.addEventListener('click', (e) => { if (open) { e.preventDefault(); e.stopPropagation(); close(); } }, true);
+      document.getElementById('look').addEventListener('click', () => setTimeout(close, 200));
+    });</script>
     <div class="head">
       <img src="assets/avatar.png" alt="">
       <b>Иван</b>
