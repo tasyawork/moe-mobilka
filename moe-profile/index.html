@@ -66,7 +66,6 @@
   @media (max-width: 500px) {
     /* служебная панель прототипа: явно отделена от интерфейса — другой фон, подпись, пунктир снизу */
     .look { position: static; transform: none; flex-direction: row; flex-wrap: wrap; justify-content: center; margin: -54px 0 62px; padding: 64px 12px 14px; border-radius: 0; background: #2b2d42; border-bottom: 1px dashed rgba(255,255,255,.35); }
-    .look::before { content: 'Режим прототипа · потяни вверх, чтобы скрыть'; flex: 0 0 100%; text-align: center; color: rgba(255,255,255,.6); font-size: 12px; line-height: 16px; margin-bottom: 8px; }
     .look button { background: rgba(0,0,0,.25); }
     .look button.is-on { background: #fff; color: #000; }
   }
@@ -146,7 +145,10 @@
 
   <div class="scroll">
     <div class="glow"></div>
-    <script>/* на телефоне переключатель вариантов живёт над экраном: виден, только если оттянуть вниз */ if (innerWidth <= 500) addEventListener('DOMContentLoaded', () => { const l = document.getElementById('look'), sc = document.querySelector('.scroll'); sc.prepend(l); sc.scrollTop = l.offsetHeight + 62 - 54; });</script>
+    <script>/* на телефоне переключатель вариантов живёт над экраном: виден, только если оттянуть вниз */ if (innerWidth <= 500) addEventListener('DOMContentLoaded', () => { const l = document.getElementById('look'), sc = document.querySelector('.scroll'); sc.prepend(l); const H = l.offsetHeight + 62 - 54; sc.scrollTop = H;
+      /* панель либо целиком открыта, либо спрятана: отпустил на полпути — экран сам возвращается; выбрал вариант — панель уезжает */
+      let t; sc.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { if (sc.scrollTop > 0 && sc.scrollTop < H) sc.scrollTo({ top: sc.scrollTop < H / 3 ? 0 : H, behavior: 'smooth' }); }, 140); }, { passive: true });
+      l.addEventListener('click', () => setTimeout(() => sc.scrollTo({ top: H, behavior: 'smooth' }), 250)); });</script>
     <div class="head">
       <img src="assets/avatar.png" alt="">
       <b>Иван</b>
