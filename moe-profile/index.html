@@ -148,7 +148,7 @@
 
     <div class="shelves v2" id="shelves-v2"></div>
     <div class="shelves v1" id="shelves-v1"></div>
-    <script>/* масштаб как в макете 392: на широких телефонах постеры растут, подглядывает столько же */ document.querySelectorAll('.shelves').forEach(e=>e.style.zoom=Math.min(innerWidth,500)/392)</script>
+    <script>/* масштаб как в макете 392: на широких телефонах постеры растут, подглядывает столько же */ document.querySelectorAll('.shelves').forEach(e=>e.style.zoom=document.querySelector('.phone').clientWidth/392)</script>
 
     <div class="card" id="sub-first" style="margin-top:44px">
       <button class="row"><img class="big" src="assets/ivi-logo.png" alt="" style="object-fit:contain"><span class="tx"><p class="t">Подписка Иви · <span class="ok">активна</span></p><p class="s">Продлится 6 июня на месяц за 399 ₽</p></span><svg class="chev" viewBox="0 0 8 14"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
