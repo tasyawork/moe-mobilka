@@ -31,7 +31,7 @@
   .shelves { position: relative; display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 6px 0 0; }
   .shelves::-webkit-scrollbar { display: none; }
   /* вариант 2 — папка Nebula «Collection» vertical: постер слева, два posterPlug выступают вправо (спека 271×356 → ширина 162) */
-  .shelves { padding: 6px 0 0; }
+  .shelves { padding: 14px 0 32px; }
   body:not(.is-v2) .shelves.v2, body.is-v2 .shelves.v1 { display: none; }
   .shelf { flex: none; width: 162px; cursor: pointer; }
   .shelf-art { position: relative; height: 213px; }
@@ -46,7 +46,7 @@
   .shelves.v1 .v1-big { scroll-snap-align: start; scroll-snap-stop: always; }
   .shelves.v1 > :last-child { scroll-snap-align: end; }
   .v1-big { flex: none; width: 186px; cursor: pointer; }
-  .v1-big img { display: block; width: 186px; height: 292px; border-radius: 16px; object-fit: cover; background: #1c1c1c; }
+  .v1-big img { display: block; width: 186px; height: 292px; border-radius: 24px; object-fit: cover; background: #1c1c1c; }
   .v1-col { flex: none; display: flex; flex-direction: column; gap: 12px; width: 175px; }
   .v1-coll { cursor: pointer; }
   .v1-art { position: relative; height: 114px; }
@@ -82,7 +82,7 @@
   .share { position: relative; overflow: hidden; padding: 16px 12px 14px; min-height: 128px; }
   .share p { font-size: 17px; font-weight: 700; }
   .share small { display: block; width: 180px; margin-top: 4px; color: rgba(255,255,255,.56); font-size: 14px; line-height: 18px; }
-  .share img { position: absolute; right: 6px; top: -2px; width: 160px; mix-blend-mode: lighten; }
+  .share img { position: absolute; right: 4px; top: 4px; width: 128px; }
   .pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 8px 14px; border-radius: 12px; background: #2a2a2a; font-size: 14px; font-weight: 500; }
   .family { display: flex; align-items: center; justify-content: space-between; padding: 0 12px; height: 56px; font-size: 16px; font-weight: 700; }
   .family .dots { display: flex; margin-left: auto; margin-right: 10px; }
@@ -148,9 +148,10 @@
 
     <div class="shelves v2" id="shelves-v2"></div>
     <div class="shelves v1" id="shelves-v1"></div>
+    <script>/* масштаб как в макете 392: на широких телефонах постеры растут, подглядывает столько же */ document.querySelectorAll('.shelves').forEach(e=>e.style.zoom=Math.min(innerWidth,500)/392)</script>
 
     <div class="card" style="margin-top:44px">
-      <button class="row"><span class="big" style="background:#ea003d"><img src="../assets/badges/ivi.png" alt="" width="36" height="36"></span><span class="tx"><p class="t">Подписка Иви · <span class="ok">активна</span></p><p class="s">Продлится 6 июня на месяц за 399 ₽</p></span><svg class="chev" viewBox="0 0 8 14"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button class="row"><img class="big" src="assets/ivi-logo.png" alt="" style="object-fit:contain"><span class="tx"><p class="t">Подписка Иви · <span class="ok">активна</span></p><p class="s">Продлится 6 июня на месяц за 399 ₽</p></span><svg class="chev" viewBox="0 0 8 14"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
     <div class="card" style="margin-top:4px">
       <button class="row"><span class="big" data-ico="showAll"></span><span class="tx"><p class="t">Другие подписки</p><p class="s">Российское, зарубежное, спорт</p></span><svg class="chev" viewBox="0 0 8 14"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
