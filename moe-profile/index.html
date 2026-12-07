@@ -61,8 +61,9 @@
   .v1-col .v1-coll:last-child { margin-top: 4px; }
   .look { position: fixed; z-index: 30; left: calc(50% + 216px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 16px; background: #000; }
   .look button { padding: 10px 18px; border-radius: 12px; color: rgba(255,255,255,.56); font-size: 15px; line-height: 20px; font-weight: 500; }
+  body.is-v3 [data-g="Мои списки"] { display: none; }
   .look button.is-on { background: rgba(255,255,255,.16); color: #fff; }
-  @media (max-width: 640px) { .look { left: auto; right: 8px; top: auto; bottom: 110px; transform: none; } }
+  @media (max-width: 500px) { .look { position: static; transform: none; flex-direction: row; justify-content: center; margin: 0 12px 62px; } }
 
   .card { position: relative; margin: 6px 0 0; background: #141414; border-radius: 20px; }
   .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 10px 14px; }
@@ -103,8 +104,8 @@
   .switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; }
   .switch.on { background: #3fd16d; } .switch.on::after { transform: translateX(14px); }
 
-  .tabbar { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: 92px; background: linear-gradient(to bottom, #0000, #000 40%); }
-  .tabbar nav { display: flex; justify-content: space-around; padding: 18px 8px 0; }
+  .tabbar { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(to bottom, #0000, #0006 30%, #000c 55%, #000 80%); pointer-events: none; }
+  .tabbar nav { display: flex; justify-content: space-around; padding: 76px 8px 0; pointer-events: auto; }
   .tab { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 74px; white-space: nowrap; color: rgba(255,255,255,.48); font-size: 11px; font-weight: 500; }
   .tab.on { color: #fff; }
   .tab .g { position: relative; }
@@ -139,6 +140,7 @@
 
   <div class="scroll">
     <div class="glow"></div>
+    <script>/* на телефоне переключатель вариантов живёт над экраном: виден, только если оттянуть вниз */ if (innerWidth <= 500) addEventListener('DOMContentLoaded', () => { const l = document.getElementById('look'), sc = document.querySelector('.scroll'); sc.prepend(l); sc.scrollTop = l.offsetHeight + 62; });</script>
     <div class="head">
       <img src="assets/avatar.png" alt="">
       <b>Иван</b>
@@ -148,9 +150,9 @@
 
     <div class="shelves v2" id="shelves-v2"></div>
     <div class="shelves v1" id="shelves-v1"></div>
-    <script>/* масштаб как в макете 392: на широких телефонах постеры растут, подглядывает столько же */ document.querySelectorAll('.shelves').forEach(e=>e.style.zoom=document.querySelector('.phone').clientWidth/392)</script>
+    <script>/* масштаб как в макете 392: на широких телефонах постеры растут, подглядывает столько же */ document.querySelectorAll('.shelves').forEach(e=>e.style.zoom=Math.min(innerWidth,392)/392)</script>
 
-    <div class="card" id="sub-first" style="margin-top:44px">
+    <div class="card" id="sub-first" style="margin-top:12px">
       <button class="row"><img class="big" src="assets/ivi-logo.png" alt="" style="object-fit:contain"><span class="tx"><p class="t">Подписка Иви · <span class="ok">активна</span></p><p class="s">Продлится 6 июня на месяц за 399 ₽</p></span><svg class="chev" viewBox="0 0 8 14"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
     <div class="card" style="margin-top:4px">
@@ -199,7 +201,7 @@
   ];
   const chev = '<svg class="chev" viewBox="0 0 8 14"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const row = ([ico, t, v]) => '<button class="row"><span class="ico">' + ICONS[ico] + '</span><span class="tx"><p class="t">' + t + '</p></span>' + (v ? '<span class="v">' + v + '</span>' : '') + chev + '</button>';
-  document.getElementById('lists').innerHTML = groups.map(([h, rows]) => '<h2>' + h + '</h2><div class="card">' + rows.map(row).join('') + '</div>').join('') +
+  document.getElementById('lists').innerHTML = groups.map(([h, rows]) => '<div data-g="' + h + '"><h2>' + h + '</h2><div class="card">' + rows.map(row).join('') + '</div></div>').join('') +
     '<div class="card" style="margin-top:4px">' + row(['exit', 'Выйти']).replace(chev, '') + '</div>';
   const sub = document.getElementById('sub-screen');
   const open = (screen) => { if (!screen) return; sub.src = '../index.html?screen=' + screen; sub.hidden = false; };
@@ -208,11 +210,12 @@
   document.getElementById('look').addEventListener('click', (event) => {
     const b = event.target.closest('[data-v]'); if (!b) return;
     document.body.classList.toggle('is-v2', b.dataset.v === '2');
+    document.body.classList.toggle('is-v3', b.dataset.v === '3');
     /* вариант 3 (макет 853:209937): тот же Daily, но под «Быстрыми действиями» */
     const v3 = b.dataset.v === '3', d = document.getElementById('shelves-v1');
     if (v3) document.getElementById('lists').before(d); else document.getElementById('shelves-v2').after(d);
     d.style.padding = v3 ? '28px 0 0' : '';
-    document.getElementById('sub-first').style.marginTop = v3 ? '12px' : '44px';
+    document.getElementById('sub-first').style.marginTop = '12px';
     document.querySelectorAll('#look [data-v]').forEach((x) => x.classList.toggle('is-on', x === b));
   });
 
@@ -260,7 +263,7 @@
         big(COVERS.cats, 'На повторе', '1 сезон, 5 серия') +
         '<div class="v1-col">' + coll(COVERS.sub, 'В вашей подписке', '2 видео', 'active') + coll(COVERS.hist, 'Просмотры', '2 года с Иви', 'history') + '</div>' +
         big(COVERS.serial, 'Любимый сериал', 'Новая серия 13 января') +
-        '<div class="v1-col">' + coll(COVERS.buy, 'Покупки', '2 видео', 'purchases') + coll(COVERS.channels, 'Любимые каналы', '2 года с Иви', 'watch') + '</div>';
+        '<div class="v1-col">' + coll(COVERS.buy, 'Покупки', '2 видео', 'purchases') + coll(COVERS.channels, 'Любимые каналы', '2 года с Иви', '') + '</div>';
       /* 7: фон под папками — размытое пятно среднего цвета первой обложки Дейли блока */
       const first = document.querySelector('#shelves-v1 .v1-big img');
       const glow = () => { try { const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d'); x.drawImage(first, 0, 0, 12, 12);
