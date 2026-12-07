@@ -274,7 +274,7 @@
   (() => {
       const take = (i) => COVERS.v2[i];
       /* вариант 2: три вертикальные папки */
-      const v2 = [['Буду смотреть', '32 видео', 'watch'], ['Загрузки', 'на 4 часа 6 минут', 'downloads'], ['История', '2 года', 'history'], ['Покупки', '12 видео', 'purchases']];
+      const v2 = [['Буду смотреть', '32 видео', 'watch'], ['Загрузки', 'на 4 часа 6 минут', 'downloads'], ['История', '2 года с Иви', 'history'], ['Покупки', '12 видео', 'purchases']];
       document.getElementById('shelves-v2').innerHTML = v2.map(([t, s2, screen], i) =>
         '<div class="shelf" data-screen="' + screen + '"><div class="shelf-art"><span class="plug is-2"></span><span class="plug is-1"></span>' +
         '<img crossorigin="anonymous" src="' + pic(take(i), 'Posters-782x1200') + '" alt=""></div><p>' + t + '</p><small>' + s2 + '</small></div>').join('');
