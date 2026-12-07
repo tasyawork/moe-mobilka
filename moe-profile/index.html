@@ -56,9 +56,9 @@
   .v1-art img { position: absolute; left: 0; top: 15.1px; width: 175px; height: 99px; border-radius: 16px; object-fit: cover; background: #1c1c1c; box-shadow: 0 4px 32px rgba(0,0,0,.2); }
   .v1-meta { margin-top: 8px; padding: 0 8px; }
   .v1-meta p { font-size: 15px; line-height: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .v1-meta small { display: block; margin-top: 4px; color: rgba(255,255,255,.6); font-size: 13px; line-height: 16px; }
-  /* сдвиг: крупная карточка 292+8+42 = 342, колонка 2×(114+8+42)+12 = 340 → низ второго постера и меты на уровне крупного */
-  .v1-col .v1-coll:last-child { margin-top: 2px; }
+  .v1-meta small { display: block; margin-top: 2px; color: rgba(255,255,255,.6); font-size: 13px; line-height: 16px; }
+  /* сдвиг: крупная карточка 292+8+40 = 340, колонка 2×(114+8+40)+12 = 336 → низ второго постера и меты на уровне крупного */
+  .v1-col .v1-coll:last-child { margin-top: 4px; }
   .look { position: fixed; z-index: 30; left: calc(50% + 216px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 16px; background: #000; }
   .look button { padding: 10px 18px; border-radius: 12px; color: rgba(255,255,255,.56); font-size: 15px; line-height: 20px; font-weight: 500; }
   .look button.is-on { background: rgba(255,255,255,.16); color: #fff; }
@@ -181,8 +181,8 @@
     <span class="tab"><img src="../assets/tab-home.svg" alt="" width="20" height="20">Лента</span>
     <span class="tab"><img src="../assets/tab-search.svg" alt="" width="20" height="20">Поиск</span>
     <span class="tab"><img src="../assets/tab-minidrama.svg" alt="" width="20" height="20">Мини-драмы</span>
-    <span class="tab" style="pointer-events:none"><span class="g"><img src="../assets/tab-favorite.svg" alt="" width="20" height="20"><i></i></span>Моё</span>
-    <span class="tab on"><img src="../assets/tab-user.svg" alt="" width="20" height="20">Мариса</span>
+    <span class="tab" style="pointer-events:none"><span class="g"><img src="../assets/tab-favorite.svg" alt="" width="20" height="20" style="opacity:.48"><i></i></span>Моё</span>
+    <span class="tab on"><svg width="20" height="20" viewBox="0 0 20 20" fill="#fff"><circle cx="10" cy="5.5" r="4.5"/><path d="M1.5 18.5c.6-4.2 4-6.8 8.5-6.8s7.9 2.6 8.5 6.8c.1.6-.4 1.1-1 1.1H2.5c-.6 0-1.1-.5-1-1.1Z"/></svg>Иван</span>
   </nav><span class="home"></span></div>
 </div>
 <script>
@@ -226,12 +226,18 @@
     } catch (e) {} };
     if (img.complete && img.naturalWidth) paint(); else img.addEventListener('load', paint, { once: true });
   }
-  const API = 'https://api.ivi.ru/mobileapi/collection/catalog/v7/?from=0&to=20&sort=relevance&fields=id,title,posters&app_version=870&country_place_id=41207&hru=';
   const pic = (item, f) => ((item.posters || []).find((p) => p.content_format === f) || {}).url;
-  Promise.all(['top-v-start', 'movies-with-most-oscars', 'new-on-ivi'].map((h) => fetch(API + h).then((r) => r.json()).then((d) => d.result || []).catch(() => [])))
-    .then(async (lists) => {
-      const pool = lists.flat().filter((it) => pic(it, 'Posters-782x1200') && pic(it, 'Posters-3840x2160'));
-      const take = (i) => pool[i % pool.length];
+  /* обложки закреплены за папками, чтобы не повторялись, даже если каталог ivi отдаёт мало тайтлов */
+  const T = 'https://thumbs.dfs.ivi.ru/storage0/contents/';
+  const P = (path) => ({ posters: [{ content_format: 'Posters-782x1200', url: path.startsWith('..') ? path : T + path }, { content_format: 'Posters-3840x2160', url: path.startsWith('..') ? path : T + path }] });
+  const COVERS = {
+    islands: P('f/a/2f9c7fcb3744e2857c624570f1c76b.jpeg'), cats: P('0/4/b5b4c6e4e04192a703219d428de57c.jpg'), serial: P('6/4/05571f9a604f10b09e66aa9d3e5970.jpeg'),
+    dl: P('2/6/2e5293a6c7464ab0ca40898db10ea1.jpg'), watch: P('c/0/1fb165dfee4a0cacddccbfbdb1d0dc.jpg'), sub: P('c/0/50754b03694d41a0732cf06886c59b.jpg'),
+    hist: P('4/a/c78bef0eb846caaca34cae33e2ccec.jpg'), buy: P('0/a/7df562a6be4fa89c5ff1e709956af0.jpg'), channels: P('../assets/v3/hl-2.png'),
+    v2: ['9/2/c24602db804d82bbd3a9396389bdda.jpeg', 'c/5/d925b2e11a43299b693708aca9dce5.jpeg', '2/a/33e60445af49a29d0a4da1dfdc0090.jpeg', '1/4/032a3220e4439ebcc71ac6c191fead.jpeg'].map(P)
+  };
+  (() => {
+      const take = (i) => COVERS.v2[i];
       /* вариант 2: три вертикальные папки */
       const v2 = [['Буду смотреть', '32 видео', 'watch'], ['Загрузки', 'на 4 часа 6 минут', 'downloads'], ['История', '2 года', 'history'], ['Покупки', '12 видео', 'purchases']];
       document.getElementById('shelves-v2').innerHTML = v2.map(([t, s2, screen], i) =>
@@ -242,16 +248,13 @@
       const big = (it, t, s2, screen) => '<div class="v1-big"' + (screen ? ' data-screen="' + screen + '"' : '') + '><img crossorigin="anonymous" src="' + pic(it, 'Posters-782x1200') + '" alt="">' + meta(t, s2) + '</div>';
       const coll = (it, t, s2, screen) => '<div class="v1-coll" data-screen="' + screen + '"><div class="v1-art"><span class="plug is-2"></span><span class="plug is-1"></span>' +
         '<img crossorigin="anonymous" src="' + pic(it, 'Posters-3840x2160') + '" alt=""></div>' + meta(t, s2) + '</div>';
-      const find = (q) => fetch('https://api.ivi.ru/mobileapi/search/v7/?query=' + encodeURIComponent(q) + '&from=0&to=3&fields=id,title,posters&app_version=870&country_place_id=41207').then((r) => r.json()).then((d) => (d.result || []).find((it) => pic(it, 'Posters-782x1200'))).catch(() => null);
-      const [islands, cats] = await Promise.all([find('Три острова'), find('Три кота')]);
-      const show = islands || take(4);
       document.getElementById('shelves-v1').innerHTML =
-        big(show, 'Любимое шоу', 'Новая серия 12 декабря') +
-        '<div class="v1-col">' + coll(take(5), 'Загрузки', 'на 4 часа', 'downloads') + coll(take(6), 'Буду смотреть', '125 видео', 'watch') + '</div>' +
-        big(cats || take(7), 'На повторе', '1 сезон, 5 серия') +
-        '<div class="v1-col">' + coll(take(8), 'В вашей подписке', '2 видео', 'active') + coll(take(9), 'Просмотры', '2 года с Иви', 'history') + '</div>' +
-        big(take(10), 'Любимый сериал', 'Новая серия 13 января') +
-        '<div class="v1-col">' + coll(take(11), 'Покупки', '2 видео', 'purchases') + coll({ posters: [{ content_format: 'Posters-3840x2160', url: '../assets/v3/hl-2.png' }] }, 'Любимые каналы', '2 года с Иви', 'watch') + '</div>';
+        big(COVERS.islands, 'Любимое шоу', 'Новая серия 12 декабря') +
+        '<div class="v1-col">' + coll(COVERS.dl, 'Загрузки', 'на 4 часа', 'downloads') + coll(COVERS.watch, 'Буду смотреть', '125 видео', 'watch') + '</div>' +
+        big(COVERS.cats, 'На повторе', '1 сезон, 5 серия') +
+        '<div class="v1-col">' + coll(COVERS.sub, 'В вашей подписке', '2 видео', 'active') + coll(COVERS.hist, 'Просмотры', '2 года с Иви', 'history') + '</div>' +
+        big(COVERS.serial, 'Любимый сериал', 'Новая серия 13 января') +
+        '<div class="v1-col">' + coll(COVERS.buy, 'Покупки', '2 видео', 'purchases') + coll(COVERS.channels, 'Любимые каналы', '2 года с Иви', 'watch') + '</div>';
       /* 7: фон под папками — размытое пятно среднего цвета первой обложки Дейли блока */
       const first = document.querySelector('#shelves-v1 .v1-big img');
       const glow = () => { try { const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d'); x.drawImage(first, 0, 0, 12, 12);
@@ -261,7 +264,7 @@
       document.querySelectorAll('.shelf-art').forEach((a) => tint(a.querySelector('img'), a.querySelector('.is-1'), a.querySelector('.is-2'), [15, 17, 18]));
       document.querySelectorAll('.v1-art').forEach((a) => tint(a.querySelector('img'), a.querySelector('.is-1'), a.querySelector('.is-2'), [18, 8, 9]));
       document.querySelectorAll('[data-screen]').forEach((el) => el.addEventListener('click', () => open(el.dataset.screen)));
-    });
+  })();
   document.querySelectorAll('[data-ico]').forEach((el) => { el.innerHTML = ICONS[el.dataset.ico]; });
   document.querySelectorAll('.switch').forEach((s) => s.addEventListener('click', () => s.classList.toggle('on')));
 </script>
