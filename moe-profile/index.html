@@ -65,9 +65,9 @@
   .look button.is-on { background: rgba(255,255,255,.16); color: #fff; }
   @media (max-width: 500px) {
     /* макет 863:210573: панель вариантов лежит слоем ПОД экраном; экран-карточка съезжает вниз и открывает её */
-    .look { position: fixed; z-index: 0; top: 0; left: 0; right: 0; height: 140px; transform: none; flex-direction: row; justify-content: center; align-items: flex-start; padding: 40px 12px 0; border-radius: 0; background: #111; }
+    .look { position: fixed; z-index: 0; top: 0; left: 0; right: 0; transform: none; flex-direction: row; justify-content: center; align-items: center; padding: calc(env(safe-area-inset-top) + 20px) 12px 20px; border-radius: 0; background: #111; }
     .look button.is-on { background: #fff; color: #000; }
-    .phone { z-index: 1; transition: transform .35s cubic-bezier(.2,.8,.2,1), border-radius .35s; will-change: transform; }
+    .phone { z-index: 1; height: 100dvh; transition: transform .45s cubic-bezier(.22,1,.36,1), border-radius .45s; will-change: transform; }
     .phone.is-drag { transition: none; }
     html, body, .scroll { overscroll-behavior: none; }
     .phone.is-open, .phone.is-drag { border-radius: 54px 54px 0 0; }
@@ -150,16 +150,16 @@
     <div class="glow"></div>
     <script>/* на телефоне: потянуть экран вниз от самого верха с усилием → экран съезжает и открывает панель вариантов под ним */
     if (innerWidth <= 500) addEventListener('DOMContentLoaded', () => {
-      const ph = document.querySelector('.phone'), sc = document.querySelector('.scroll'), OPEN = 101, NEED = 70;
-      let y0 = null, d = 0, open = false;
-      const set = (v) => { ph.style.transform = v ? 'translateY(' + v + 'px)' : ''; };
+      const ph = document.querySelector('.phone'), sc = document.querySelector('.scroll'), OPEN = document.getElementById('look').offsetHeight + 8, NEED = OPEN * 0.6;
+      let y0 = null, d = 0, open = false, raf = 0;
+      const set = (v) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { ph.style.transform = v ? 'translate3d(0,' + v + 'px,0)' : ''; }); };
       const close = () => { open = false; ph.classList.remove('is-open'); set(0); };
       sc.addEventListener('touchstart', (e) => { y0 = (sc.scrollTop <= 0 || open) ? e.touches[0].clientY : null; d = 0; }, { passive: true });
       sc.addEventListener('touchmove', (e) => {
         if (y0 == null) return; const dy = e.touches[0].clientY - y0;
         if (!open && dy <= 0) { y0 = null; return; }
         e.preventDefault(); ph.classList.add('is-drag');
-        d = open ? Math.max(0, Math.min(OPEN, OPEN + dy)) : Math.min(OPEN + 20, dy * 0.45); /* сопротивление: тянуть надо примерно на 160px */
+        d = open ? Math.max(0, Math.min(OPEN, OPEN + dy)) : OPEN * 1.15 * (1 - Math.exp(-dy / (OPEN * 2.2))); /* мягкое сопротивление, как резинка: чем дальше, тем туже */
         set(d);
       }, { passive: false });
       sc.addEventListener('touchend', () => { if (y0 == null) return; y0 = null; ph.classList.remove('is-drag');
