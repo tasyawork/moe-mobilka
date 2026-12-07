@@ -146,9 +146,12 @@
   <div class="scroll">
     <div class="glow"></div>
     <script>/* на телефоне переключатель вариантов живёт над экраном: виден, только если оттянуть вниз */ if (innerWidth <= 500) addEventListener('DOMContentLoaded', () => { const l = document.getElementById('look'), sc = document.querySelector('.scroll'); sc.prepend(l); const H = l.offsetHeight + 62 - 54; sc.scrollTop = H;
-      /* панель либо целиком открыта, либо спрятана: отпустил на полпути — экран сам возвращается; выбрал вариант — панель уезжает */
-      let t; sc.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { if (sc.scrollTop > 0 && sc.scrollTop < H) sc.scrollTo({ top: sc.scrollTop < H / 3 ? 0 : H, behavior: 'smooth' }); }, 140); }, { passive: true });
-      l.addEventListener('click', () => setTimeout(() => sc.scrollTo({ top: H, behavior: 'smooth' }), 250)); });</script>
+      /* обычный скролл (и инерция) упирается в верх прототипа; панель открывается только сильным оттягиванием пальцем, начатым уже от верха */
+      let pull = false, touching = false, open = false;
+      sc.addEventListener('touchstart', () => { touching = true; pull = open || sc.scrollTop <= H + 2; }, { passive: true });
+      sc.addEventListener('touchend', () => { touching = false; if (sc.scrollTop < H) { open = sc.scrollTop < H * 0.25; sc.scrollTo({ top: open ? 0 : H, behavior: 'smooth' }); } });
+      sc.addEventListener('scroll', () => { if (sc.scrollTop < H && !open && !(touching && pull)) sc.scrollTop = H; if (sc.scrollTop >= H) open = false; }, { passive: true });
+      l.addEventListener('click', () => setTimeout(() => { open = false; sc.scrollTo({ top: H, behavior: 'smooth' }); }, 250)); });</script>
     <div class="head">
       <img src="assets/avatar.png" alt="">
       <b>Иван</b>
