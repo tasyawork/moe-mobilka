@@ -58,6 +58,7 @@
   .v1-meta p { font-size: 15px; line-height: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .v1-meta small { display: block; margin-top: 2px; color: rgba(255,255,255,.6); font-size: 13px; line-height: 16px; }
   /* сдвиг: крупная карточка 292+8+40 = 340, колонка 2×(114+8+40)+12 = 336 → низ второго постера и меты на уровне крупного */
+  .v1-meta small.is-new { color: #3fd16d; font-weight: 500; }
   .v1-col .v1-coll:last-child { margin-top: 4px; }
   .look { position: fixed; z-index: 30; left: calc(50% + 216px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 16px; background: #000; }
   .look button { padding: 10px 18px; border-radius: 12px; color: rgba(255,255,255,.56); font-size: 15px; line-height: 20px; font-weight: 500; }
@@ -300,7 +301,7 @@
   (() => {
       const take = (i) => COVERS.v2[i];
       /* вариант 2: три вертикальные папки */
-      const v2 = [['Буду смотреть', '32 видео', 'watch'], ['Загрузки', 'на 4 часа 6 минут', 'downloads'], ['История', '2 года с Иви', 'history'], ['Покупки', '12 видео', 'purchases']];
+      const v2 = [['Буду смотреть', '32 видео', 'watch'], ['Загрузки', 'на 4 часа 6 минут', 'downloads'], ['Просмотры', '2 года с Иви', 'history'], ['Покупки', '12 видео', 'purchases']];
       document.getElementById('shelves-v2').innerHTML = v2.map(([t, s2, screen], i) =>
         '<div class="shelf" data-screen="' + screen + '"><div class="shelf-art"><span class="plug is-2"></span><span class="plug is-1"></span>' +
         '<img crossorigin="anonymous" src="' + pic(take(i), 'Posters-782x1200') + '" alt=""></div><p>' + t + '</p><small>' + s2 + '</small></div>').join('');
@@ -345,7 +346,7 @@
       player.querySelector('.pl-close').addEventListener('click', () => { player.hidden = true; });
       document.querySelectorAll('[data-ep]').forEach((b) => b.addEventListener('click', () => { epOut = b.dataset.ep === 'out';
         document.querySelectorAll('[data-ep]').forEach((x) => x.classList.toggle('is-on', x === b));
-        document.querySelectorAll('[data-act="show"] small, [data-act="serial"] small').forEach((sm, i) => { sm.textContent = epOut ? 'Вышла новая серия' : [TITLES.show.soon, TITLES.serial.soon][i]; }); }));
+        document.querySelectorAll('[data-act="show"] small, [data-act="serial"] small').forEach((sm, i) => { sm.textContent = epOut ? 'Вышла новая серия' : [TITLES.show.soon, TITLES.serial.soon][i]; sm.classList.toggle('is-new', epOut); }); }));
   })();
   document.querySelectorAll('[data-ico]').forEach((el) => { el.innerHTML = ICONS[el.dataset.ico]; });
   document.querySelectorAll('.switch').forEach((s) => s.addEventListener('click', () => s.classList.toggle('on')));
