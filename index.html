@@ -203,8 +203,11 @@
   }
 
   /* фильтры «Буду смотреть» прилипают под статус-баром */
-  #watch .watch-chips { position: sticky; top: -16px; z-index: 3; margin-top: 0; padding-top: 8px; padding-bottom: 8px; margin-bottom: 8px; background: linear-gradient(#000 85%, #0000); }
+  #watch .watch-chips { position: sticky; top: -70px; z-index: 3; margin-top: -54px; padding-top: 62px; padding-bottom: 8px; margin-bottom: 8px; background: none; pointer-events: none; }
+  #watch .watch-chips > * { pointer-events: auto; }
   #watch .watch-chips + .select-all { margin-top: 0; }
+  /* закреплены: единая подложка от самого верха (под временем) до низа чипсов с мягким краем */
+  #watch .watch-chips.is-stuck { padding-bottom: 24px; margin-bottom: -8px; background: linear-gradient(#000 calc(100% - 24px), #0000); }
   .watch-chips {
     display: flex;
     gap: 8px;
@@ -6718,6 +6721,7 @@
     const rows = document.getElementById('purchases-list');
     purchased = items.filter((item) => shot(item, 'Posters-3840x2160')).slice(0, 12);
     purchased.forEach((item) => addDownload(item, rows));
+    if (document.querySelector('#watch-chips .is-on[data-watch="buy"]')) showWatch('buy');
     catalog('new-on-ivi', 16).then((top) => top.filter((item) => shot(item, 'Posters-3840x2160')).slice(0, 10)
       .forEach((item) => addDownload(item, document.getElementById('purchases-more-list'))));
     if (phone.classList.contains('is-nh-lib') && document.querySelector('.nh-chip.is-on[data-go="purchases-folder"]')) nhLib('purchases');
@@ -6729,6 +6733,9 @@
     phone.classList.add('is-watch');
   });
   document.getElementById('watch-back').addEventListener('click', showMine);
+  /* закреплённые фильтры: одна высокая подложка от статус-бара до низа чипсов */
+  document.getElementById('watch').addEventListener('scroll', () => { const c = document.getElementById('watch-chips');
+    c.classList.toggle('is-stuck', c.getBoundingClientRect().top - document.getElementById('watch').getBoundingClientRect().top <= 1); }, { passive: true });
   const watchKids = { 160: 1, 198: 1, 123: 1, 219: 1, 220: 1, 199: 1 };
   const watchNames = { all: 'Похоже на ваш вкус', buy: 'Часто покупают', eve: 'фильмы на вечер', hour: 'короткий контент', kids: 'топ-10 мультфильмов', weekend: 'фильмы на выходные' };
   var watchPool = []; /* var: paintNewFeed может вызваться раньше этой строки */
@@ -6773,7 +6780,7 @@
     if (key === 'buy') { /* купленные фильмы, ниже — «Часто покупают» */
       const rows = document.getElementById('watch-list'), more = document.getElementById('watch-more-list'), mine = {};
       rows.replaceChildren(); more.replaceChildren();
-      purchased.forEach((item) => { mine[item.id] = 1; addDownload(item, rows); });
+      (purchased.length ? purchased : watchPool.filter((item) => mins(item) >= 70).slice(0, 8)).forEach((item) => { mine[item.id] = 1; addDownload(item, rows); });
       watchPool.filter((item) => !mine[item.id] && mins(item) >= 70).slice(0, 10).forEach((item) => more.append(watchMoreRow(item)));
       document.getElementById('watch-more').hidden = !more.childElementCount;
       document.getElementById('watch-more-name').textContent = watchNames.buy;
@@ -8140,6 +8147,10 @@
 
   if (embedScreen) {
     phone.classList.remove('is-new-home', 'is-v2', 'is-v3', 'is-v4', 'is-hl3', 'is-tabsA', 'is-tabsB');
+    const tm = document.getElementById('tab-mine'), tp = document.getElementById('tab-profile');
+    tm.classList.remove('is-active'); tm.querySelector('.tab-glyph').style.opacity = '.48'; tp.classList.add('is-active');
+    tp.querySelector('span').textContent = 'Иван'; tp.querySelector('img').src = 'assets/user-adult.svg';
+    tp.addEventListener('click', (event) => { event.stopImmediatePropagation(); parent.postMessage('moe-close', '*'); }, true);
     if (embedScreen === 'active') {
       document.querySelector('#active .nav-title').textContent = 'В вашей подписке';
       showScreen('is-active');

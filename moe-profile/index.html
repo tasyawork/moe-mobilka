@@ -59,10 +59,12 @@
   .v1-meta small { display: block; margin-top: 2px; color: rgba(255,255,255,.6); font-size: 13px; line-height: 16px; }
   /* сдвиг: крупная карточка 292+8+40 = 340, колонка 2×(114+8+40)+12 = 336 → низ второго постера и меты на уровне крупного */
   .v1-meta small.is-new { color: #3fd16d; font-weight: 500; }
+  body:not(.is-short) .v1-col.is-short, body.is-short .v1-col.is-std { display: none; }
   .v1-col .v1-coll:last-child { margin-top: 4px; }
   .look { position: fixed; z-index: 30; left: calc(50% + 216px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 16px; background: #000; }
   .look button { padding: 10px 18px; border-radius: 12px; color: rgba(255,255,255,.56); font-size: 15px; line-height: 20px; font-weight: 500; }
   body.is-v3 [data-g="Мои списки"] { display: none; }
+  body.is-v2 .look [data-mode], body.is-v3 .look [data-mode] { display: none; }
   .look .look-sep { height: 1px; margin: 4px 8px; background: rgba(255,255,255,.16); }
   .look button.is-on { background: rgba(255,255,255,.16); color: #fff; }
   @media (max-width: 500px) {
@@ -159,7 +161,7 @@
 </style>
 </head>
 <body>
-<nav class="look" id="look"><button class="is-on" type="button" data-v="1">Вариант 1</button><button type="button" data-v="2">Вариант 2</button><button type="button" data-v="3">Вариант 3</button><i class="look-sep"></i><button class="is-on" type="button" data-ep="soon">Серия выйдет</button><button type="button" data-ep="out">Серия вышла</button></nav>
+<nav class="look" id="look"><button class="is-on" type="button" data-v="1">Вариант 1</button><button type="button" data-v="2">Вариант 2</button><button type="button" data-v="3">Вариант 3</button><i class="look-sep"></i><button class="is-on" type="button" data-mode="std">Стандартный</button><button type="button" data-mode="short">Сокращённый</button><i class="look-sep"></i><button class="is-on" type="button" data-ep="soon">Серия выйдет</button><button type="button" data-ep="out">Серия вышла</button></nav>
 <div class="phone">
   <div class="status"><span>9:41</span><i>
     <svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
@@ -314,9 +316,11 @@
         big(COVERS.islands, 'Любимое шоу', 'Новая серия 12 декабря', 'show') +
         '<div class="v1-col">' + coll(COVERS.dl, 'Загрузки', 'на 4 часа', 'downloads') + coll(COVERS.watch, 'Буду смотреть', '125 видео', 'watch') + '</div>' +
         big(COVERS.cats, 'На повторе', '1 сезон, 5 серия', 'repeat') +
-        '<div class="v1-col">' + coll(COVERS.sub, 'В вашей подписке', '2 видео', 'active') + coll(COVERS.hist, 'Просмотры', '2 года с Иви', 'history') + '</div>' +
+        '<div class="v1-col is-std">' + coll(COVERS.sub, 'В вашей подписке', '2 видео', 'active') + coll(COVERS.hist, 'Просмотры', '2 года с Иви', 'history') + '</div>' +
+        /* сокращённый режим (макет 879:219708): без «В вашей подписке» и «Покупок» */
+        '<div class="v1-col is-short">' + coll(COVERS.hist, 'Просмотры', '2 года с Иви', 'history') + coll(COVERS.channels, 'Любимые каналы', '2 канала', '') + '</div>' +
         big(COVERS.serial, 'Любимый сериал', 'Новая серия 13 января', 'serial') +
-        '<div class="v1-col">' + coll(COVERS.buy, 'Покупки', '2 видео', 'purchases') + coll(COVERS.channels, 'Любимые каналы', '2 года с Иви', '') + '</div>';
+        '<div class="v1-col is-std">' + coll(COVERS.buy, 'Покупки', '2 видео', 'purchases') + coll(COVERS.channels, 'Любимые каналы', '2 года с Иви', '') + '</div>';
       /* 7: фон под папками — размытое пятно среднего цвета первой обложки Дейли блока */
       const first = document.querySelector('#shelves-v1 .v1-big img');
       const glow = () => { try { const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d'); x.drawImage(first, 0, 0, 12, 12);
@@ -344,6 +348,8 @@
       card.querySelector('.tc-back').addEventListener('click', () => { card.hidden = true; });
       card.querySelector('.tc-btn').addEventListener('click', () => openPlayer(TITLES[[...Object.keys(TITLES)].find((k) => TITLES[k].t === card.querySelector('h1').textContent)]));
       player.querySelector('.pl-close').addEventListener('click', () => { player.hidden = true; });
+      document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { document.body.classList.toggle('is-short', b.dataset.mode === 'short');
+        document.querySelectorAll('[data-mode]').forEach((x) => x.classList.toggle('is-on', x === b)); }));
       document.querySelectorAll('[data-ep]').forEach((b) => b.addEventListener('click', () => { epOut = b.dataset.ep === 'out';
         document.querySelectorAll('[data-ep]').forEach((x) => x.classList.toggle('is-on', x === b));
         document.querySelectorAll('[data-act="show"] small, [data-act="serial"] small').forEach((sm, i) => { sm.textContent = epOut ? 'Вышла новая серия' : [TITLES.show.soon, TITLES.serial.soon][i]; sm.classList.toggle('is-new', epOut); }); }));
