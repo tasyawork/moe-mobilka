@@ -4512,6 +4512,7 @@
       </header>
       <div class="watch-chips" id="watch-chips">
         <button class="nb-segment nb-ctrl-15 is-on" type="button" data-watch="all">Все</button>
+        <button class="nb-segment nb-ctrl-15" type="button" data-watch="buy">Покупки</button>
         <button class="nb-segment nb-ctrl-15" type="button" data-watch="eve">На вечер</button>
         <button class="nb-segment nb-ctrl-15" type="button" data-watch="hour">до 1 часа</button>
         <button class="nb-segment nb-ctrl-15" type="button" data-watch="kids">С детьми</button>
@@ -6729,7 +6730,7 @@
   });
   document.getElementById('watch-back').addEventListener('click', showMine);
   const watchKids = { 160: 1, 198: 1, 123: 1, 219: 1, 220: 1, 199: 1 };
-  const watchNames = { all: 'Похоже на ваш вкус', eve: 'фильмы на вечер', hour: 'короткий контент', kids: 'топ-10 мультфильмов', weekend: 'фильмы на выходные' };
+  const watchNames = { all: 'Похоже на ваш вкус', buy: 'Часто покупают', eve: 'фильмы на вечер', hour: 'короткий контент', kids: 'топ-10 мультфильмов', weekend: 'фильмы на выходные' };
   var watchPool = []; /* var: paintNewFeed может вызваться раньше этой строки */
   function watchFit(item, key) {
     const m = mins(item);
@@ -6769,6 +6770,15 @@
     return row;
   }
   function showWatch(key) {
+    if (key === 'buy') { /* купленные фильмы, ниже — «Часто покупают» */
+      const rows = document.getElementById('watch-list'), more = document.getElementById('watch-more-list'), mine = {};
+      rows.replaceChildren(); more.replaceChildren();
+      purchased.forEach((item) => { mine[item.id] = 1; addDownload(item, rows); });
+      watchPool.filter((item) => !mine[item.id] && mins(item) >= 70).slice(0, 10).forEach((item) => more.append(watchMoreRow(item)));
+      document.getElementById('watch-more').hidden = !more.childElementCount;
+      document.getElementById('watch-more-name').textContent = watchNames.buy;
+      return;
+    }
     const hit = watchPool.filter((item) => watchFit(item, key));
     const listN = hit.length > 6 ? 6 : Math.ceil(hit.length / 2);
     const rows = document.getElementById('watch-list');
