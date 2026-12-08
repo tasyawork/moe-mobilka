@@ -3891,6 +3891,8 @@
   .dl-post-text { flex: 1; min-width: 0; padding-top: 4px; display: flex; flex-direction: column; gap: 8px; }
   .dl-post-text p { color: rgba(255, 255, 255, 0.56); font-size: 15px; line-height: 20px; }
   .dl-post-badge { display: flex; align-items: center; gap: 4px; color: #a869f0; font-size: 13px; line-height: 16px; font-weight: 500; }
+  #active .download-item .dl-quick { margin-left: auto; align-self: center; }
+  .is-deleting #active .dl-quick { display: none; }
   .dl-post-dl { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; }
   .dl-post-tags { display: flex; gap: 8px; padding-left: 12px; color: #fff; font-size: 13px; line-height: 16px; font-weight: 500; }
   .dl-post-text .dl-post-tags { flex-wrap: wrap; row-gap: 4px; padding-left: 0; }
@@ -5249,6 +5251,11 @@
     return data.result || [];
   }
 
+  /* в режиме удаления кнопка становится «Отмена» с крестиком (макет 879:218681); повторный клик возвращает экран */
+  new MutationObserver(() => document.querySelectorAll('.nav-delete').forEach((b) => {
+    const on = b.getAttribute('aria-pressed') === 'true'; if (b.dataset.on === String(on)) return; b.dataset.on = String(on);
+    b.innerHTML = on ? '<img src="assets/close-20.svg" alt="" width="20" height="20">Отмена' : '<img src="assets/delete.svg" alt="" width="20" height="20.001">Удаление';
+  })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
   document.querySelectorAll('.nav-delete').forEach((button) => {
     button.addEventListener('click', () => {
       const on = phone.classList.toggle('is-deleting');
@@ -7085,6 +7092,12 @@
     rows.replaceChildren();
     if (embedScreen === 'active') {
       (subPools[activeSub] || []).filter((item) => activeFit(item, activeKind) && shot(item, 'Posters-3840x2160')).forEach((item) => addDownload(item, rows));
+      /* быстрое сохранение справа, как в паке загрузок */
+      rows.querySelectorAll('.download-item').forEach((row) => {
+        row.insertAdjacentHTML('beforeend', '<span class="dl-post-dl dl-quick"><img src="assets/download-20.svg" alt="" width="20" height="20"></span>');
+        row.querySelector('.dl-quick').addEventListener('click', (event) => { if (phone.classList.contains('is-deleting')) return; event.stopPropagation();
+          const q = event.currentTarget, on = q.classList.toggle('is-saved'); q.firstChild.src = on ? 'assets/checkbox-on.svg' : 'assets/download-20.svg'; });
+      });
       return;
     }
     (subPools[activeSub] || []).filter((item) => activeFit(item, activeKind) && (shot(item, 'Posters-782x1200') || shot(item, 'Posters-3840x2160'))).forEach((item) => {
