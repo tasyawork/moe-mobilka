@@ -63,7 +63,22 @@
   .v1-col .v1-coll:last-child { margin-top: 4px; }
   .look { position: fixed; z-index: 30; left: calc(50% + 216px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 16px; background: #000; }
   .look button { padding: 10px 18px; border-radius: 12px; color: rgba(255,255,255,.56); font-size: 15px; line-height: 20px; font-weight: 500; }
-  body.is-v3 [data-g="Мои списки"] { display: none; }
+  /* вариант 3 (макет 812:149955): классический профиль без Daily */
+  body:not(.is-v3) .v3-only, body.is-v3 .head, body.is-v3 .shelves, body.is-v3 #family-open, body.is-v3 #sub-other, body.is-v3 .tile-rec, body:not(.is-v3) .tile-tv { display: none; }
+  body.is-v3 #lists { display: flex; flex-direction: column; } body.is-v3 [data-g="Устройства"] { order: -1; }
+  .v3-head { display: flex; flex-direction: column; align-items: center; padding: 8px 0 12px; }
+  .v3-head .av { width: 67px; height: 67px; border-radius: 50%; background: #1c1c1c; }
+  .v3-head b { margin-top: 12px; font-size: 20px; line-height: 24px; font-weight: 700; }
+  .v3-btns { display: flex; gap: 6px; margin-top: 12px; }
+  .v3-btns > span { width: 41px; height: 41px; border-radius: 50%; background: #1c1c1c; display: grid; place-items: center; color: rgba(255,255,255,.88); }
+  .v3-btns svg * { fill: #fff; fill-opacity: 1; }
+  .v3-btns svg, .v3-btns img { width: 18px; height: 18px; }
+  .v3-btns .fam { display: flex; width: auto; background: none; gap: 0; }
+  .v3-btns .fam i { width: 41px; height: 41px; margin-left: -18px; border-radius: 50%; background: #1c1c1c; border: 2px solid #000; }
+  .v3-btns .fam i:first-child { margin-left: 0; }
+  .sw { flex: none; width: 32px; height: 20px; border-radius: 10px; background: #3a3a3a; position: relative; }
+  .sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .row .s .p { color: #a66bff; font-weight: 500; }
   body.is-v2 .look [data-mode], body.is-v3 .look [data-mode] { display: none; }
   .look .look-sep { height: 1px; margin: 4px 8px; background: rgba(255,255,255,.16); }
   .look button.is-on { background: rgba(255,255,255,.16); color: #fff; }
@@ -161,7 +176,7 @@
 </style>
 </head>
 <body>
-<nav class="look" id="look"><button class="is-on" type="button" data-v="1">Вариант 1</button><button type="button" data-v="2">Вариант 2</button><button type="button" data-v="3">Вариант 3</button><i class="look-sep"></i><button class="is-on" type="button" data-mode="std">Стандартный</button><button type="button" data-mode="short">Сокращённый</button><i class="look-sep"></i><button class="is-on" type="button" data-ep="soon">Серия выйдет</button><button type="button" data-ep="out">Серия вышла</button></nav>
+<nav class="look" id="look"><button class="is-on" type="button" data-v="1">Вариант 1</button><button type="button" data-v="2">Вариант 2</button><button type="button" data-v="3">Вариант 3</button><i class="look-sep"></i><button class="is-on" type="button" data-mode="std">Стандартный</button><button type="button" data-mode="short">Сокращённый</button></nav>
 <div class="phone">
   <div class="status"><span>9:41</span><i>
     <svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
@@ -197,6 +212,7 @@
       <svg class="bell" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="1.7"><path d="M5 15V9.5a6 6 0 0 1 12 0V15l1.5 2h-15L5 15Z" stroke-linejoin="round"/><path d="M9 19.5h4" stroke-linecap="round"/></svg>
     </div>
 
+    <div class="v3-head v3-only"><span class="av"></span><b>Иван</b><div class="v3-btns"><span data-ico="favorite" id="v3-fav" style="cursor:pointer"></span><span id="v3-dl" style="cursor:pointer"><img src="../assets/download-20.svg" alt=""></span><span data-ico="bell"></span><span class="fam"><i></i><i></i><i></i><i></i></span></div></div>
     <div class="shelves v2" id="shelves-v2"></div>
     <div class="shelves v1" id="shelves-v1"></div>
     <script>/* масштаб как в макете 392: на широких телефонах постеры растут, подглядывает столько же */ document.querySelectorAll('.shelves').forEach(e=>e.style.zoom=(innerWidth<=500?innerWidth:392)/392)</script>
@@ -204,7 +220,7 @@
     <div class="card" id="sub-first" style="margin-top:16px">
       <button class="row"><img class="big" src="assets/ivi-logo.png" alt="" style="object-fit:contain"><span class="tx"><p class="t">Подписка Иви · <span class="ok">активна</span></p><p class="s">Продлится 6 июня на месяц за 399 ₽</p></span><svg class="chev" viewBox="0 0 8 14"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
-    <div class="card" style="margin-top:4px">
+    <div class="card" id="sub-other" style="margin-top:4px">
       <button class="row"><span class="big" data-ico="showAll"></span><span class="tx"><p class="t">Другие подписки</p><p class="s">Российское, зарубежное, спорт</p></span><svg class="chev" viewBox="0 0 8 14"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
 
@@ -213,9 +229,11 @@
     <div class="card family" id="family-open" style="margin-top:4px;cursor:pointer">Моя семья<span class="dots"><i></i><i></i><i></i><i></i></span><svg class="chev" viewBox="0 0 8 14"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
     <div class="tiles">
       <div class="card tile" style="margin:0"><p>Вход по коду</p><small>Подключить<br>устройство</small><span data-ico="qrCode32" class="tile-ico"></span></div>
-      <div class="card tile" style="margin:0"><p>Настроить<br>рекомендаций</p><span data-ico="similar32" class="tile-ico"></span></div>
+      <div class="card tile tile-tv" style="margin:0"><p>Подключить<br>телевизор</p><span data-ico="smartTv" class="tile-ico"></span></div>
+      <div class="card tile tile-rec" style="margin:0"><p>Настроить<br>рекомендаций</p><span data-ico="similar32" class="tile-ico"></span></div>
     </div>
 
+    <div class="v3-only"><h2>Подписки</h2><div class="card"><button class="row" style="align-items:flex-start"><img class="big" src="assets/sub-start.png" alt="" style="margin-top:6px"><span class="tx"><p class="t">START</p><p class="s" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">Оригинальные глянцевые драмы, комедии, детский и семейный контент российского производства последних лет</p><p class="s"><span class="p">7 дней бесплатно</span> далее 699 ₽ в мес.</p></span><span class="sw" style="margin-top:28px"></span></button><button class="row" style="align-items:flex-start"><img class="big" src="assets/sub-yandex.png" alt="" style="margin-top:6px"><span class="tx"><p class="t">Яндекс Плюс на Иви</p><p class="s" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">Оригинальные глянцевые драмы, комедии, детский и семейный контент российского производства последних лет</p><p class="s"><span class="p">7 дней бесплатно</span> далее 699 ₽ в мес.</p></span><span class="sw" style="margin-top:28px"></span></button><button class="row"><span class="big" data-ico="showAll"></span><span class="tx"><p class="t">Все подписки</p><p class="s">Российское, зарубежное, спорт</p></span><svg class="chev" viewBox="0 0 8 14"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div></div>
     <div id="lists"></div>
   </div>
 
@@ -261,19 +279,17 @@
   const sub = document.getElementById('sub-screen');
   const open = (screen) => { if (!screen) return; sub.src = '../index.html?screen=' + screen; sub.hidden = false; };
   document.querySelectorAll('.row').forEach((r) => { const to = { 'История просмотров': 'history', 'Буду смотреть': 'watch', 'Покупки': 'purchases' }[r.textContent.trim()]; if (to) r.addEventListener('click', () => open(to)); });
+  document.getElementById('v3-fav').addEventListener('click', () => open('watch'));
+  document.getElementById('v3-dl').addEventListener('click', () => open('downloads'));
   addEventListener('message', (event) => { if (event.data === 'moe-close') { sub.hidden = true; sub.src = 'about:blank'; } });
   document.getElementById('look').addEventListener('click', (event) => {
     const b = event.target.closest('[data-v]'); if (!b) return;
     document.body.classList.toggle('is-v2', b.dataset.v === '2');
     document.body.classList.toggle('is-v3', b.dataset.v === '3');
-    /* вариант 3 (макет 853:209937): тот же Daily, но под «Быстрыми действиями» */
     /* вариант 2: папки под блоком подписок */
     const d2 = document.getElementById('shelves-v2');
     if (b.dataset.v === '2') document.getElementById('quick-h').before(d2); else document.querySelector('.head').after(d2);
     d2.style.padding = b.dataset.v === '2' ? '20px 0 0' : '';
-    const v3 = b.dataset.v === '3', d = document.getElementById('shelves-v1');
-    if (v3) document.getElementById('lists').before(d); else document.getElementById('shelves-v2').after(d);
-    d.style.padding = v3 ? '28px 0 0' : '';
     document.getElementById('sub-first').style.marginTop = '16px';
     document.querySelectorAll('#look [data-v]').forEach((x) => x.classList.toggle('is-on', x === b));
   });
