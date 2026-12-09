@@ -208,7 +208,7 @@
       <button class="row"><span class="big" data-ico="showAll"></span><span class="tx"><p class="t">Другие подписки</p><p class="s">Российское, зарубежное, спорт</p></span><svg class="chev" viewBox="0 0 8 14"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
 
-    <h2>Быстрые действия</h2>
+    <h2 id="quick-h">Быстрые действия</h2>
     <div class="card share"><p>Поделись подпиской</p><small>И для близких откроется весь доступный каталог</small><span class="pill">+ Пригласить</span><img src="assets/keychain.png" alt=""></div>
     <div class="card family" id="family-open" style="margin-top:4px;cursor:pointer">Моя семья<span class="dots"><i></i><i></i><i></i><i></i></span><svg class="chev" viewBox="0 0 8 14"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
     <div class="tiles">
@@ -267,6 +267,10 @@
     document.body.classList.toggle('is-v2', b.dataset.v === '2');
     document.body.classList.toggle('is-v3', b.dataset.v === '3');
     /* вариант 3 (макет 853:209937): тот же Daily, но под «Быстрыми действиями» */
+    /* вариант 2: папки под блоком подписок */
+    const d2 = document.getElementById('shelves-v2');
+    if (b.dataset.v === '2') document.getElementById('quick-h').before(d2); else document.querySelector('.head').after(d2);
+    d2.style.padding = b.dataset.v === '2' ? '20px 0 0' : '';
     const v3 = b.dataset.v === '3', d = document.getElementById('shelves-v1');
     if (v3) document.getElementById('lists').before(d); else document.getElementById('shelves-v2').after(d);
     d.style.padding = v3 ? '28px 0 0' : '';
